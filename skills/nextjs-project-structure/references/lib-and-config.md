@@ -16,7 +16,7 @@ Shared infrastructure, client singletons, Tailwind class merging (`cn`), and sta
 
 | File                     | Runtime Boundary | Responsibility                                                   |
 | :----------------------- | :--------------- | :--------------------------------------------------------------- |
-| `src/lib/utils.ts`       | Server & Client  | `cn` Tailwind class merger and small, pure, app-wide helpers   |
+| `src/lib/utils.ts`       | Server & Client  | `cn` Tailwind class merger and small, pure, app-wide helpers     |
 | `src/lib/config.ts`      | Server & Client  | Static app metadata, branding, default SEO fields, and constants |
 | `src/lib/fonts.ts`       | Layout / Server  | `next/font` declarations and CSS variable bindings               |
 | `src/lib/db.ts`          | Server only      | Database client singleton (e.g., Prisma, Drizzle)                |
@@ -72,10 +72,7 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 });
 
-export {
-  fontSans,
-  fontMono
-}
+export { fontSans, fontMono };
 ```
 
 **Server Client Example (`src/lib/db.ts`):**
@@ -115,7 +112,10 @@ import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("border bg-background p-4", className)} {...props} />
+    <div
+      className={cn("border border-line bg-surface p-4", className)}
+      {...props}
+    />
   );
 }
 ```

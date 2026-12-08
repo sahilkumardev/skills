@@ -40,10 +40,16 @@ The content is organized as follows:
 skills/
   nextjs-project-structure/
     references/
+      base-ui.md
+      boneyard.md
+      code-style.md
       cva-and-layout.md
       env-setup.md
+      forms.md
       icons.md
       lib-and-config.md
+      project-structure.md
+      styling-and-tokens.md
       tooling-and-scripts.md
       zustand.md
     SKILL.md
@@ -56,187 +62,256 @@ repomix.config.json
 
 # Files
 
-## File: repomix.config.json
-````json
- 1: {
- 2:   "$schema": "https://repomix.com/schemas/1.19.0/schema.json",
- 3:   "output": {
- 4:     "filePath": ".context/skills.md",
- 5:     "style": "markdown",
- 6:     "filePathStyle": "target-relative",
- 7:     "fileSummary": true,
- 8:     "directoryStructure": true,
- 9:     "files": true,
-10:     "removeComments": false,
-11:     "showLineNumbers": true
-12:   },
-13:   "ignore": {
-14:     "useGitignore": true,
-15:     "useDefaultPatterns": true,
-16:     "customPatterns": [
-17:       ".agents/**",
-18:       ".claude/**",
-19:       ".context/**",
-20:       "dump/**",
-21:       "docs/**",
-22:       "todo.md",
-23:       "skills-lock.json"
-24:     ]
-25:   },
-26:   "security": {
-27:     "enableSecurityCheck": true
-28:   },
-29:   "tokenCount": {
-30:     "encoding": "o200k_base"
-31:   }
-32: }
+## File: skills/nextjs-project-structure/references/base-ui.md
+````markdown
+ 1: # UI Primitives (`@base-ui/react`)
+ 2: 
+ 3: Setup and placement rules. Base UI is unstyled; style it with Tailwind.
+ 4: 
+ 5: ## Rules
+ 6: 
+ 7: - **ALWAYS** build interactive primitives (dialog, menu, select, tooltip) on `@base-ui/react`.
+ 8: - **ALWAYS** put styled wrappers in `src/components/ui/<name>.tsx`; features import those.
+ 9: - **ALWAYS** import by subpath: `@base-ui/react/dialog`.
+10: - **ALWAYS** compose with the `render` prop. Base UI has no `asChild`.
+11: - **NEVER** render a link through `Button` (see `cva-and-layout.md`).
+12: - **ALWAYS** read the component's docs before using it. Don't guess part or prop names.
+13: - Examples assume Tailwind v4. On v3, convert unsupported classes.
+14: 
+15: ## Setup
+16: 
+17: ```bash
+18: pnpm add @base-ui/react
+19: ```
+20: 
+21: Popups render in portals. Isolate the app root so they stack above the page:
+22: 
+23: ```tsx
+24: // src/app/layout.tsx (inside <body>)
+25: <div className="isolate">{children}</div>
+26: ```
+27: 
+28: For backdrops on iOS 26+ Safari, add to `src/styles/global.css`:
+29: 
+30: ```css
+31: body {
+32:   position: relative;
+33: }
+34: ```
+35: 
+36: ## Composition
+37: 
+38: ```tsx
+39: <Menu.Trigger render={<Button variant="outline" />}>Options</Menu.Trigger>
+40: ```
+41: 
+42: A custom component passed to `render` must forward all props and `ref` to its DOM node.
+43: 
+44: ## Styling and Forms
+45: 
+46: - Style states with data attributes, for example `data-disabled:opacity-50`. Each component's docs list its attributes.
+47: - With `@tanstack/react-form`, connect Base UI controls via `<form.Field>` and `Field.Root` (see `forms.md`).
+48: 
+49: ## Docs Lookup
+50: 
+51: Read the copy shipped with the installed version first:
+52: 
+53: ```text
+54: node_modules/@base-ui/react/docs/react/
+55: ├── components/<name>.md   # dialog.md, select.md, ...
+56: ├── handbook/<topic>.md    # styling, animation, composition, customization, forms, typescript
+57: └── utils/<name>.md        # use-render, merge-props, ...
+58: ```
+59: 
+60: If it is missing, use `https://base-ui.com/react/components/<name>.md` (same pattern for `handbook` and `utils`).
 ````
 
-## File: skills/nextjs-project-structure/references/cva-and-layout.md
+## File: skills/nextjs-project-structure/references/boneyard.md
 ````markdown
-  1: # Component Variants (`cva`) & Layout Wrapper
+  1: # Loading Skeletons (`boneyard-js`)
   2: 
-  3: Standardizes prop-driven Tailwind variants with `class-variance-authority` and consistent page-width containment with `MaxWidthWrapper`.
+  3: Setup and placement rules for skeletons generated from the real UI. Checked against `boneyard-js@1.10.0`.
   4: 
-  5: ## Rules
+  5: > Use this only if `boneyard-js` is in `package.json` or the user asks for it.
   6: 
-  7: - **ALWAYS** use `class-variance-authority` (`cva`) for components with multiple visual variants or sizes (`Button`, `Badge`, `Alert`, `Card`, `Input`).
-  8: - **ALWAYS** wrap the `cva` output with `cn()` from `@/lib/utils` (`cn(buttonVariants({ variant, size }), className)`) so caller-supplied classes resolve Tailwind conflicts cleanly.
-  9: - **ALWAYS** export both the component and its `*Variants` function (plus `VariantProps`) so sibling elements like Next.js `<Link>` can reuse the exact same styles.
- 10: - **NEVER** use `cva` for simple one-off conditional classes—use `cn("base", isActive && "bg-muted", className)` directly.
- 11: - **ALWAYS** use `MaxWidthWrapper` from `@/components/max-width-wrapper` to constrain top-level page sections, headers, and footers instead of repeating `mx-auto max-w-... px-...` across files.
- 12: 
- 13: ## Setup Process
- 14: 
- 15: ### 1. Install `class-variance-authority`
- 16: 
- 17: ```bash
- 18: pnpm add class-variance-authority
- 19: ```
- 20: 
- 21: ### 2. Create `src/components/max-width-wrapper.tsx`
- 22: 
- 23: Uses `React.ComponentProps<"div">` so standard HTML attributes (`id`, `role`, `data-*`, `aria-*`) type-check cleanly under strict TypeScript, and includes `w-full` so it never collapses inside flex containers:
- 24: 
- 25: ```tsx
- 26: // src/components/max-width-wrapper.tsx
- 27: import type * as React from "react";
- 28: 
- 29: import { cn } from "@/lib/utils";
- 30: 
- 31: type MaxWidthWrapperProps = React.ComponentProps<"div">;
- 32: 
- 33: export function MaxWidthWrapper({
- 34:   children,
- 35:   className,
- 36:   ...props
- 37: }: MaxWidthWrapperProps) {
- 38:   return (
- 39:     <div
- 40:       className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
- 41:       {...props}
- 42:     >
- 43:       {children}
- 44:     </div>
- 45:   );
- 46: }
- 47: ```
- 48: 
- 49: ## Usage Examples
+  7: ## Rules
+  8: 
+  9: - **ALWAYS** import `BoneyardSkeleton` / `BoneyardSuspense` from `@/components/boneyard`.
+ 10: - **NEVER** import `boneyard-js/react` or `@/bones/registry` outside that wrapper (the generated registry is the only exception).
+ 11: - **NEVER** hand-write skeleton components, `*-skeleton.tsx` files or `skeletons/` folders.
+ 12: - **NEVER** edit `src/bones/` after the one-time stub below. Commit the whole folder.
+ 13: - **ALWAYS** give each skeleton a unique kebab-case `name`, matching its component filename.
+ 14: - **ALWAYS** use `pnpm`, not `npm` or `npx`.
+ 15: 
+ 16: ## Placement
+ 17: 
+ 18: | File                                 | Purpose                                |
+ 19: | :----------------------------------- | :------------------------------------- |
+ 20: | `boneyard.config.json`               | Project root: build and color settings |
+ 21: | `src/components/boneyard.tsx`        | Client wrapper                         |
+ 22: | `src/bones/registry.ts`              | Generated registry                     |
+ 23: | `src/bones/<name>.bones.json`        | Generated bones                        |
+ 24: | `src/features/<feature>/components/` | Skeleton wraps the real component here |
+ 25: 
+ 26: ## Setup
+ 27: 
+ 28: ### 1. Install
+ 29: 
+ 30: ```bash
+ 31: pnpm add boneyard-js
+ 32: ```
+ 33: 
+ 34: ### 2. Create `boneyard.config.json`
+ 35: 
+ 36: Match the colors to the theme tokens in `src/styles/global.css`. Hex values are allowed here.
+ 37: 
+ 38: ```json
+ 39: {
+ 40:   "out": "./src/bones",
+ 41:   "breakpoints": [375, 768, 1280],
+ 42:   "wait": 800,
+ 43:   "color": "#e5e5e5",
+ 44:   "darkColor": "#2a2a2a",
+ 45:   "animate": "shimmer",
+ 46:   "shimmerColor": "#ebebeb",
+ 47:   "darkShimmerColor": "#333333"
+ 48: }
+ 49: ```
  50: 
- 51: ### Variant Component with `cva` + `cn`
+ 51: ### 3. Create the registry stub (once)
  52: 
- 53: ```tsx
- 54: // src/components/ui/button.tsx
- 55: import { cva, type VariantProps } from "class-variance-authority";
- 56: import type * as React from "react";
- 57: 
- 58: import { cn } from "@/lib/utils";
- 59: 
- 60: export const buttonVariants = cva(
- 61:   "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
- 62:   {
- 63:     variants: {
- 64:       variant: {
- 65:         primary: "bg-foreground text-background hover:bg-foreground/90",
- 66:         secondary: "bg-muted text-foreground hover:bg-muted/80",
- 67:         outline: "border bg-background hover:bg-muted",
- 68:         ghost: "hover:bg-muted",
- 69:       },
- 70:       size: {
- 71:         sm: "h-8 px-3 text-xs",
- 72:         md: "h-9 px-4 text-sm",
- 73:         lg: "h-10 px-5 text-sm",
- 74:         icon: "size-9",
- 75:       },
- 76:     },
- 77:     defaultVariants: {
- 78:       variant: "primary",
- 79:       size: "md",
- 80:     },
- 81:   },
- 82: );
- 83: 
- 84: type ButtonProps = React.ComponentProps<"button"> &
- 85:   VariantProps<typeof buttonVariants>;
+ 53: The wrapper imports this file, so it must exist before the first build. The build overwrites it.
+ 54: 
+ 55: ```ts
+ 56: // src/bones/registry.ts
+ 57: "use client";
+ 58: 
+ 59: import { registerBones } from "boneyard-js";
+ 60: 
+ 61: registerBones({});
+ 62: ```
+ 63: 
+ 64: ### 4. Create the wrapper
+ 65: 
+ 66: ```tsx
+ 67: // src/components/boneyard.tsx
+ 68: "use client";
+ 69: 
+ 70: import { BoneSuspense, Skeleton } from "boneyard-js/react";
+ 71: import type { ComponentProps } from "react";
+ 72: 
+ 73: import "@/bones/registry";
+ 74: 
+ 75: type BoneyardSkeletonProps = ComponentProps<typeof Skeleton> & {
+ 76:   name: string;
+ 77: };
+ 78: 
+ 79: export function BoneyardSkeleton(props: BoneyardSkeletonProps) {
+ 80:   return <Skeleton {...props} />;
+ 81: }
+ 82: 
+ 83: type BoneyardSuspenseProps = ComponentProps<typeof BoneSuspense> & {
+ 84:   name: string;
+ 85: };
  86: 
- 87: export function Button({
- 88:   className,
- 89:   variant,
- 90:   size,
- 91:   type = "button",
- 92:   ...props
- 93: }: ButtonProps) {
- 94:   return (
- 95:     <button
- 96:       type={type}
- 97:       className={cn(buttonVariants({ variant, size }), className)}
- 98:       {...props}
- 99:     />
-100:   );
-101: }
-102: ```
-103: 
-104: ### Reusing Variants on `<Link>`
+ 87: export function BoneyardSuspense(props: BoneyardSuspenseProps) {
+ 88:   return <BoneSuspense {...props} />;
+ 89: }
+ 90: ```
+ 91: 
+ 92: ## Usage
+ 93: 
+ 94: Use `fixture` when the real content needs auth or data. It renders during capture.
+ 95: 
+ 96: ```tsx
+ 97: <BoneyardSkeleton
+ 98:   name="profile-card"
+ 99:   loading={isLoading}
+100:   fixture={<ProfileCardView user={mockUser} />}
+101: >
+102:   {user && <ProfileCardView user={user} />}
+103: </BoneyardSkeleton>
+104: ```
 105: 
-106: ```tsx
-107: import Link from "next/link";
-108: 
-109: import { buttonVariants } from "@/components/ui/button";
-110: 
-111: export function DocsLink() {
-112:   return (
-113:     <Link href="/docs" variant="outline" size="sm" className={buttonVariants({ variant: "outline", size: "sm" })}>
-114:       Read Docs
-115:     </Link>
-116:   );
-117: }
-118: ```
-119: 
-120: ### Page Section with `MaxWidthWrapper`
+106: Use `BoneyardSuspense` where the content suspends:
+107: 
+108: ```tsx
+109: <BoneyardSuspense name="recent-orders">
+110:   <RecentOrders />
+111: </BoneyardSuspense>
+112: ```
+113: 
+114: ## Generate Bones
+115: 
+116: Start `pnpm dev`, then run in a second terminal:
+117: 
+118: ```bash
+119: pnpm exec boneyard-js build
+120: ```
 121: 
-122: Keep full-bleed backgrounds or borders on the outer `<section>` and place `MaxWidthWrapper` inside to constrain content width:
-123: 
-124: ```tsx
-125: import { MaxWidthWrapper } from "@/components/max-width-wrapper";
-126: 
-127: export function HeroSection() {
-128:   return (
-129:     <section className="border-b bg-background py-16">
-130:       <MaxWidthWrapper className="flex flex-col gap-6">
-131:         <h1 className="text-3xl font-semibold">Build faster</h1>
-132:       </MaxWidthWrapper>
-133:     </section>
-134:   );
-135: }
-136: ```
-137: 
-138: ## Common Pitfalls
-139: 
-140: - **Passing `className` only inside `cva` without `cn()`:** `cva` concatenates strings without Tailwind conflict resolution—`buttonVariants({ size: "lg", className: "px-2" })` keeps both `px-5` and `px-2`. Always pass through `cn(buttonVariants({ variant, size }), className)`.
-141: - **Nesting `MaxWidthWrapper` inside `MaxWidthWrapper`:** Doubles horizontal padding (`px-4` + `px-4`) and misaligns grids. Apply it once per horizontal band.
-142: - **Omitting `w-full` on `MaxWidthWrapper`:** Inside a `flex flex-col items-center` parent, a container without `w-full` shrinks to fit its content instead of spanning up to `max-w-screen-2xl`.
-143: - **Typing `...rest` with a narrow prop object:** Always extend `React.ComponentProps<"div">` (or `"button"`) so forwarding `...props` does not fail strict TypeScript checks.
+122: - Rebuild after adding or renaming a skeleton, or changing a wrapped layout.
+123: - After a rename or removal, delete the old `<name>.bones.json` and rebuild. A normal build keeps old bones in the registry.
+124: - `--force` recaptures everything. Use it only when every skeleton route is reachable.
+125: - For routes the crawler can't find, add `"routes": ["/dashboard"]` to the config.
+126: - For protected routes without a `fixture`, use `auth` in the config with `env[NAME]` values and `--env-file .env.local`. Set `"resolveEnvVars": true`. Never commit real tokens.
+127: 
+128: ## Verify
+129: 
+130: 1. `src/bones/<name>.bones.json` exists.
+131: 2. The loading state looks right on mobile and desktop, in light and dark mode.
+132: 3. Typecheck passes.
+133: 
+134: ## Common Pitfalls
+135: 
+136: - **Empty `registerBones({})`:** the build hasn't run or captured nothing.
+137: - **"Nothing captured":** the route wasn't visited, or the skeleton had no content or `fixture` to render.
+138: - **Dark colors not applied:** boneyard reads the `.dark` class, not `prefers-color-scheme`.
+139: - **Stale shapes:** rebuild; don't edit the JSON.
+140: - **Color changes not showing:** rebuild, because runtime options are written into the registry.
+````
+
+## File: skills/nextjs-project-structure/references/code-style.md
+````markdown
+ 1: # Naming & Comments
+ 2: 
+ 3: ## Naming
+ 4: 
+ 5: Names should explain the code without a comment.
+ 6: 
+ 7: | Item                   | Convention                      | Example                    |
+ 8: | :--------------------- | :------------------------------ | :------------------------- |
+ 9: | Files and folders      | kebab-case                      | `invoice-table.tsx`        |
+10: | Components and types   | PascalCase                      | `InvoiceTable`             |
+11: | Variables              | camelCase noun                  | `unpaidInvoices`           |
+12: | Functions              | verb + noun                     | `calculateInvoiceTotal`    |
+13: | Booleans               | `is`, `has`, `can`, `should`    | `hasAccess`                |
+14: | Event handlers         | `handle*`; callback props `on*` | `handleSubmit`, `onSelect` |
+15: | Hooks                  | `use*`                          | `useInvoiceFilters`        |
+16: | Fixed module constants | UPPER_SNAKE_CASE                | `MAX_UPLOAD_BYTES`         |
+17: 
+18: - **NEVER** use vague names (`data`, `temp`, `item2`, `doStuff`) when a specific one exists.
+19: - **NEVER** abbreviate, except common terms (`id`, `url`, `db`, `props`, `ref`).
+20: - Include units where they matter: `timeoutMs`, `priceInPaise`.
+21: 
+22: ## Comments
+23: 
+24: Write no comment unless it is important. First try a better name or a small, well-named function.
+25: 
+26: Comment only to explain **why**:
+27: 
+28: - a non-obvious business rule
+29: - a workaround for a library or browser bug, with a link
+30: - a security or ordering constraint that someone could break by "cleaning up"
+31: 
+32: **NEVER** leave comments that restate the code, section banners, commented-out code, or file path headers. Path comments in these references only label the examples; don't copy them.
+33: 
+34: ```ts
+35: // Avoid
+36: const d = 7; // trial days
+37: 
+38: // Prefer
+39: const TRIAL_PERIOD_DAYS = 7;
+40: ```
 ````
 
 ## File: skills/nextjs-project-structure/references/env-setup.md
@@ -392,6 +467,137 @@ repomix.config.json
 149: - **Using `@env` inside `next.config.ts`:** Always use `import "./env"` in `next.config.ts`; path aliases may not resolve before Next.js initializes.
 150: - **Skipping validation with `Boolean(process.env.SKIP_ENV_VALIDATION)`:** In Node, `"false"` is truthy. Stick to explicit `"true"` / `"1"` checks.
 151: - **Using Zod v3 syntax in Zod v4:** `z.url()` is standard in Zod v4; use `z.string().url()` only if pinned to Zod v3.
+````
+
+## File: skills/nextjs-project-structure/references/forms.md
+````markdown
+  1: # Forms & Validation (TanStack Form + Zod)
+  2: 
+  3: ## Rules
+  4: 
+  5: - **ALWAYS** use `@tanstack/react-form` with a Zod schema. Don't mirror field values in `useState`.
+  6: - **ALWAYS** share one schema between the form and the server action, in `src/features/<feature>/schemas/<name>-schema.ts`.
+  7: - **ALWAYS** validate again on the server. Client validation is only for the user's convenience.
+  8: - **ALWAYS** check authentication and permissions inside protected server actions.
+  9: - **ALWAYS** build fields with Base UI `Field` for labels and errors.
+ 10: - **ALWAYS** give every field a default value, and disable submit while submitting.
+ 11: - Validate on submit first, then on change (`revalidateLogic`).
+ 12: 
+ 13: ## Setup
+ 14: 
+ 15: ```bash
+ 16: pnpm add @tanstack/react-form zod @base-ui/react
+ 17: ```
+ 18: 
+ 19: ## Schema
+ 20: 
+ 21: ```ts
+ 22: // src/features/contact/schemas/contact-schema.ts
+ 23: import { z } from "zod";
+ 24: 
+ 25: export const contactSchema = z.object({
+ 26:   email: z.email("Enter a valid email"),
+ 27: });
+ 28: 
+ 29: export type ContactValues = z.infer<typeof contactSchema>;
+ 30: ```
+ 31: 
+ 32: ## Server Action
+ 33: 
+ 34: ```ts
+ 35: // src/features/contact/actions/send-contact.ts
+ 36: "use server";
+ 37: 
+ 38: import { createContact } from "../queries/create-contact";
+ 39: import { contactSchema } from "../schemas/contact-schema";
+ 40: 
+ 41: export async function sendContact(input: unknown) {
+ 42:   const parsed = contactSchema.safeParse(input);
+ 43:   if (!parsed.success) {
+ 44:     return { ok: false as const, message: "Check the form and try again." };
+ 45:   }
+ 46: 
+ 47:   await createContact(parsed.data);
+ 48:   return { ok: true as const };
+ 49: }
+ 50: ```
+ 51: 
+ 52: ## Form
+ 53: 
+ 54: ```tsx
+ 55: // src/features/contact/components/contact-form.tsx
+ 56: "use client";
+ 57: 
+ 58: import { Field } from "@base-ui/react/field";
+ 59: import { revalidateLogic, useForm } from "@tanstack/react-form";
+ 60: import { useState } from "react";
+ 61: 
+ 62: import { sendContact } from "../actions/send-contact";
+ 63: import { type ContactValues, contactSchema } from "../schemas/contact-schema";
+ 64: 
+ 65: const defaultValues: ContactValues = { email: "" };
+ 66: 
+ 67: export function ContactForm() {
+ 68:   const [serverError, setServerError] = useState<string | null>(null);
+ 69:   const form = useForm({
+ 70:     defaultValues,
+ 71:     validationLogic: revalidateLogic(),
+ 72:     validators: { onDynamic: contactSchema },
+ 73:     onSubmit: async ({ value }) => {
+ 74:       setServerError(null);
+ 75:       try {
+ 76:         const result = await sendContact(value);
+ 77:         if (!result.ok) {
+ 78:           setServerError(result.message);
+ 79:           return;
+ 80:         }
+ 81:         form.reset();
+ 82:       } catch {
+ 83:         setServerError("Something went wrong. Try again.");
+ 84:       }
+ 85:     },
+ 86:   });
+ 87: 
+ 88:   return (
+ 89:     <form
+ 90:       noValidate
+ 91:       onSubmit={(event) => {
+ 92:         event.preventDefault();
+ 93:         form.handleSubmit();
+ 94:       }}
+ 95:     >
+ 96:       <form.Field name="email">
+ 97:         {(field) => (
+ 98:           <Field.Root name={field.name} invalid={!field.state.meta.isValid}>
+ 99:             <Field.Label>Email</Field.Label>
+100:             <Field.Control
+101:               type="email"
+102:               value={field.state.value}
+103:               onValueChange={field.handleChange}
+104:               onBlur={field.handleBlur}
+105:             />
+106:             <Field.Error match={!field.state.meta.isValid}>
+107:               {field.state.meta.errors[0]?.message}
+108:             </Field.Error>
+109:           </Field.Root>
+110:         )}
+111:       </form.Field>
+112: 
+113:       {serverError && <p role="alert">{serverError}</p>}
+114: 
+115:       <form.Subscribe selector={(state) => state.isSubmitting}>
+116:         {(isSubmitting) => (
+117:           <button type="submit" disabled={isSubmitting}>
+118:             Send
+119:           </button>
+120:         )}
+121:       </form.Subscribe>
+122:     </form>
+123:   );
+124: }
+125: ```
+126: 
+127: For other controls (select, checkbox, slider), read `node_modules/@base-ui/react/docs/react/handbook/forms.md`.
 ````
 
 ## File: skills/nextjs-project-structure/references/icons.md
@@ -580,14 +786,14 @@ repomix.config.json
 182:     <div className="flex items-center gap-3">
 183:       {/* Inherits parent text color */}
 184:       <a
-185:         href="[https://github.com/example](https://github.com/example)"
+185:         href="https://github.com/example"
 186:         aria-label="GitHub"
 187:       >
 188:         <BrandIcon icon={siGithub} />
 189:       </a>
 190: 
 191:       {/* Uses official brand hex color */}
-192:       <a href="[https://x.com/example](https://x.com/example)" aria-label="X">
+192:       <a href="https://x.com/example" aria-label="X">
 193:         <BrandIcon brandColor icon={siX} size={16} />
 194:       </a>
 195:     </div>
@@ -666,7 +872,7 @@ repomix.config.json
  16: 
  17: | File                     | Runtime Boundary | Responsibility                                                   |
  18: | :----------------------- | :--------------- | :--------------------------------------------------------------- |
- 19: | `src/lib/utils.ts`       | Server & Client  | `cn` Tailwind class merger and small, pure, app-wide helpers   |
+ 19: | `src/lib/utils.ts`       | Server & Client  | `cn` Tailwind class merger and small, pure, app-wide helpers     |
  20: | `src/lib/config.ts`      | Server & Client  | Static app metadata, branding, default SEO fields, and constants |
  21: | `src/lib/fonts.ts`       | Layout / Server  | `next/font` declarations and CSS variable bindings               |
  22: | `src/lib/db.ts`          | Server only      | Database client singleton (e.g., Prisma, Drizzle)                |
@@ -722,50 +928,50 @@ repomix.config.json
  72:   variable: "--font-mono",
  73: });
  74: 
- 75: export {
- 76:   fontSans,
- 77:   fontMono
- 78: }
- 79: ```
- 80: 
- 81: **Server Client Example (`src/lib/db.ts`):**
- 82: 
- 83: ```ts
- 84: // src/lib/db.ts
- 85: import { env } from "@env";
- 86: // Initialize and export a single shared client instance here.
- 87: // Never import this file inside `"use client"` components.
- 88: ```
- 89: 
- 90: ## Usage Examples
- 91: 
- 92: ### Metadata in `src/app/layout.tsx`
- 93: 
- 94: Use `config` as the single source of truth for app titles and descriptions:
- 95: 
- 96: ```tsx
- 97: // src/app/layout.tsx
- 98: import type { Metadata } from "next";
- 99: import { config } from "@/lib/config";
-100: import { fontMono, fontSans } from "@/lib/fonts";
-101: 
-102: export const metadata: Metadata = {
-103:   title: {
-104:     default: config.name,
-105:     template: `%s | ${config.name}`,
-106:   },
-107:   description: config.description,
-108: };
-109: ```
-110: 
-111: ### Merging Classes in UI Components
+ 75: export { fontSans, fontMono };
+ 76: ```
+ 77: 
+ 78: **Server Client Example (`src/lib/db.ts`):**
+ 79: 
+ 80: ```ts
+ 81: // src/lib/db.ts
+ 82: import { env } from "@env";
+ 83: // Initialize and export a single shared client instance here.
+ 84: // Never import this file inside `"use client"` components.
+ 85: ```
+ 86: 
+ 87: ## Usage Examples
+ 88: 
+ 89: ### Metadata in `src/app/layout.tsx`
+ 90: 
+ 91: Use `config` as the single source of truth for app titles and descriptions:
+ 92: 
+ 93: ```tsx
+ 94: // src/app/layout.tsx
+ 95: import type { Metadata } from "next";
+ 96: import { config } from "@/lib/config";
+ 97: import { fontMono, fontSans } from "@/lib/fonts";
+ 98: 
+ 99: export const metadata: Metadata = {
+100:   title: {
+101:     default: config.name,
+102:     template: `%s | ${config.name}`,
+103:   },
+104:   description: config.description,
+105: };
+106: ```
+107: 
+108: ### Merging Classes in UI Components
+109: 
+110: ```tsx
+111: import { cn } from "@/lib/utils";
 112: 
-113: ```tsx
-114: import { cn } from "@/lib/utils";
-115: 
-116: export function Card({ className, ...props }: React.ComponentProps<"div">) {
-117:   return (
-118:     <div className={cn("border bg-background p-4", className)} {...props} />
+113: export function Card({ className, ...props }: React.ComponentProps<"div">) {
+114:   return (
+115:     <div
+116:       className={cn("border border-line bg-surface p-4", className)}
+117:       {...props}
+118:     />
 119:   );
 120: }
 121: ```
@@ -786,6 +992,80 @@ repomix.config.json
 136: - **Mixing server and client auth in `src/lib/auth.ts`:** Keep server auth in `src/lib/auth.ts` and browser hooks/clients in `src/lib/auth-client.ts`.
 137: - **Putting dynamic secrets in `config.ts`:** Because `config.ts` is imported by UI components, anything inside it can end up in the client bundle. Keep secrets strictly in `env.ts` under `server`.
 138: - **Renaming or duplicating `cn`:** Tools like shadcn/ui expect `cn` at `@/lib/utils`. Never scatter separate `classnames` or `helpers.ts` wrappers across components.
+````
+
+## File: skills/nextjs-project-structure/references/project-structure.md
+````markdown
+ 1: # Project Structure & Naming
+ 2: 
+ 3: ## Layout
+ 4: 
+ 5: ```text
+ 6: env.ts                      # beside next.config.ts (see env-setup.md)
+ 7: next.config.ts
+ 8: boneyard.config.json        # only with Boneyard
+ 9: .vscode/
+10: scripts/                    # see tooling-and-scripts.md
+11: src/
+12: ├── app/
+13: │   ├── layout.tsx
+14: │   ├── not-found.tsx
+15: │   ├── error.tsx
+16: │   ├── global-error.tsx
+17: │   ├── loading.tsx
+18: │   ├── api/
+19: │   └── (pages)/
+20: │       ├── page.tsx
+21: │       └── <segment>/page.tsx
+22: ├── bones/                  # only with Boneyard, generated
+23: ├── features/<feature>/
+24: │   ├── components/
+25: │   ├── hooks/
+26: │   ├── actions/
+27: │   ├── queries/
+28: │   ├── schemas/
+29: │   ├── stores/
+30: │   ├── types/
+31: │   └── constants/
+32: ├── components/
+33: │   └── ui/
+34: ├── hooks/
+35: ├── stores/
+36: ├── types/
+37: ├── styles/global.css
+38: └── lib/
+39: ```
+40: 
+41: Create folders and files only when needed.
+42: 
+43: ## Routes
+44: 
+45: - **ALWAYS** put UI pages in `src/app/(pages)/` and route handlers in `src/app/api/`.
+46: - **ALWAYS** keep the special files shown above at the `src/app/` root.
+47: - **ALWAYS** keep route files thin; import from `src/features/<feature>/`.
+48: - `error.tsx` and `global-error.tsx` need `"use client"`. `global-error.tsx` renders its own `<html>` and `<body>` and imports global styles itself.
+49: - Import `@/styles/global.css` in `src/app/layout.tsx`.
+50: 
+51: ## Features and Shared Code
+52: 
+53: Code used by one feature stays in that feature. When a second feature imports it, move it and update every import.
+54: 
+55: | Shared file                                  | Moves to             |
+56: | :------------------------------------------- | :------------------- |
+57: | Small UI piece (`button.tsx`, `card.tsx`)    | `src/components/ui/` |
+58: | Larger component (`site-header.tsx`)         | `src/components/`    |
+59: | Hook                                         | `src/hooks/`         |
+60: | Store                                        | `src/stores/`        |
+61: | Type                                         | `src/types/`         |
+62: | Client, setup or helper (`db.ts`, `auth.ts`) | `src/lib/`           |
+63: 
+64: App-wide infrastructure (`db.ts`, `auth.ts`, `fonts.ts`, `config.ts`, `utils.ts`) starts in `src/lib/`.
+65: 
+66: ## Naming
+67: 
+68: - **ALWAYS** use kebab-case for files and folders: `auth-panel.tsx`, `use-social-login.ts`.
+69: - Exceptions: Next.js segments (`[id]`, `[...slug]`, `(pages)`, `@slot`), `README.md`, `SKILL.md`, `LICENSE`, `Dockerfile`, `.env*`.
+70: - **NEVER** name a route or feature folder `.turbo`, `dist`, `.next`, `out` or `coverage`; the clean script deletes them.
 ````
 
 ## File: skills/nextjs-project-structure/references/tooling-and-scripts.md
@@ -821,7 +1101,7 @@ repomix.config.json
  29: 
  30: ```json
  31: {
- 32:   "$schema": "[https://biomejs.dev/schemas/latest/schema.json](https://biomejs.dev/schemas/latest/schema.json)",
+ 32:   "$schema": "(https://biomejs.dev/schemas/latest/schema.json",
  33:   "vcs": {
  34:     "enabled": true,
  35:     "clientKind": "git",
@@ -1170,7 +1450,7 @@ repomix.config.json
 378: 
 379: ```json
 380: {
-381:   "$schema": "[https://repomix.com/schemas/latest/schema.json](https://repomix.com/schemas/latest/schema.json)",
+381:   "$schema": "https://repomix.com/schemas/latest/schema.json",
 382:   "output": {
 383:     "filePath": ".context/<project-name>.md",
 384:     "style": "markdown",
@@ -1269,314 +1549,6 @@ repomix.config.json
 477: - **Forgetting `biome migrate --write`:** Leaving `$schema` on `latest` can trigger schema-mismatch warnings when the installed Biome CLI differs from the latest published schema.
 ````
 
-## File: skills/nextjs-project-structure/references/zustand.md
-````markdown
-  1: # Client State Management (`zustand`)
-  2: 
-  3: Predictable, strictly typed client state management for Next.js App Router using Zustand v5.
-  4: 
-  5: ## Rules
-  6: 
-  7: - **ALWAYS** use Zustand for shared client-side UI, workspace, or interactive session state—never reach for Redux or deep React Context trees for frequently updating state.
-  8: - **NEVER** duplicate server-fetched data or URL-driven filters (search, pagination, tabs) in Zustand when Server Components or URL `searchParams` are the source of truth.
-  9: - **ALWAYS** place store files in `src/stores/<domain>-store.ts` and consume them only inside `"use client"` components.
- 10: - **ALWAYS** explicitly type stores with an interface (`create<MyStore>()((set, get) => ...)`)—untyped `[]` or `null` initial values infer `never[]` or `null` under strict TypeScript.
- 11: - **ALWAYS** use `get()` (inside actions) or `useStore.getState()` (inside callbacks/effects) after any `await` to avoid stale closures.
- 12: - **ALWAYS** select atomic slices or wrap multi-field object selectors in `useShallow` from `zustand/react/shallow` (Zustand v5).
- 13: - **NEVER** store derived values (e.g., `totalItems`) in state when they can be computed in a selector or `useMemo`.
- 14: - **NEVER** render `persist`-backed state directly in initial SSR markup without guarding hydration—doing so causes Next.js hydration mismatches.
- 15: 
- 16: ## Setup Process
- 17: 
- 18: ### 1. Install Zustand
- 19: 
- 20: ```bash
- 21: pnpm add zustand
- 22: ```
- 23: 
- 24: ### 2. Create a Store in `src/stores/`
- 25: 
- 26: Separate state fields from actions so resetting state in tests or logout flows is one line:
- 27: 
- 28: ```ts
- 29: // src/stores/counter-store.ts
- 30: import { create } from "zustand";
- 31: 
- 32: interface CounterState {
- 33:   count: number;
- 34: }
- 35: 
- 36: interface CounterActions {
- 37:   increment: () => void;
- 38:   reset: () => void;
- 39: }
- 40: 
- 41: type CounterStore = CounterState & CounterActions;
- 42: 
- 43: const initialState: CounterState = {
- 44:   count: 0,
- 45: };
- 46: 
- 47: export const useCounterStore = create<CounterStore>()((set) => ({
- 48:   ...initialState,
- 49:   increment: () => set((state) => ({ count: state.count + 1 })),
- 50:   reset: () => set(initialState),
- 51: }));
- 52: ```
- 53: 
- 54: ## Core Patterns
- 55: 
- 56: ### 1. `set()` Is Synchronous, React Renders Are Batched
- 57: 
- 58: `set()` mutates store state immediately-`get()` and `getState()` reflect the new value on the very next line—while React components re-render asynchronously on the next batched commit.
- 59: 
- 60: ```ts
- 61: increment: () => {
- 62:   set((state) => ({ count: state.count + 1 }));
- 63:   // Immediate store read reflects the new value:
- 64:   const latest = get().count;
- 65:   // React components see `latest` on the next render cycle.
- 66:   return latest;
- 67: },
- 68: ```
- 69: 
- 70: ### 2. `get()` / `getState()` Escapes Stale Closures
- 71: 
- 72: Callbacks and async functions capture render-time state. Always read live state via `get()` or `useStore.getState()` after any `await` or timer.
- 73: 
- 74: ```ts
- 75: // Inside a store action
- 76: saveEntry: async (id: string, value: number) => {
- 77:   await persistToApi(id, value);
- 78:   // Read fresh state after await—never trust pre-await variables
- 79:   const currentEntries = get().entries;
- 80:   set({ entries: { ...currentEntries, [id]: value } });
- 81: },
- 82: ```
- 83: 
- 84: ```tsx
- 85: // Inside a Client Component
- 86: "use client";
- 87: 
- 88: import { useWorkspaceStore } from "@/stores/workspace-store";
- 89: 
- 90: export function SaveButton() {
- 91:   const handleSave = async () => {
- 92:     await delay(500);
- 93:     // Avoids stale render-captured state
- 94:     const latestDraft = useWorkspaceStore.getState().draft;
- 95:     await submitDraft(latestDraft);
- 96:   };
- 97: 
- 98:   return (
- 99:     <button type="button" onClick={handleSave}>
-100:       Save
-101:     </button>
-102:   );
-103: }
-104: ```
-105: 
-106: ### 3. Async Actions with Strict Error Handling & Race Guards
-107: 
-108: Always declare async store actions with `async/await` so callers can await them, narrow `unknown` errors safely, and guard against stale responses when rapid requests overlap:
-109: 
-110: ```ts
-111: // src/stores/item-store.ts
-112: import { create } from "zustand";
-113: 
-114: interface Item {
-115:   id: string;
-116:   title: string;
-117: }
-118: 
-119: interface ItemState {
-120:   item: Item | null;
-121:   loading: boolean;
-122:   error: string | null;
-123:   activeRequestId: number;
-124: }
-125: 
-126: interface ItemActions {
-127:   fetchItem: (id: string) => Promise<void>;
-128:   reset: () => void;
-129: }
-130: 
-131: type ItemStore = ItemState & ItemActions;
-132: 
-133: const initialState: ItemState = {
-134:   item: null,
-135:   loading: false,
-136:   error: null,
-137:   activeRequestId: 0,
-138: };
-139: 
-140: export const useItemStore = create<ItemStore>()((set, get) => ({
-141:   ...initialState,
-142: 
-143:   fetchItem: async (id) => {
-144:     const requestId = get().activeRequestId + 1;
-145:     set({ loading: true, error: null, activeRequestId: requestId });
-146: 
-147:     try {
-148:       const response = await fetch(`/api/items/${id}`);
-149:       if (!response.ok) {
-150:         throw new Error(`Request failed with status ${response.status}`);
-151:       }
-152:       const item = (await response.json()) as Item;
-153: 
-154:       // Ignore out-of-order responses from superseded requests
-155:       if (get().activeRequestId === requestId) {
-156:         set({ item, loading: false });
-157:       }
-158:     } catch (error: unknown) {
-159:       if (get().activeRequestId === requestId) {
-160:         const message =
-161:           error instanceof Error ? error.message : "Failed to load item";
-162:         set({ error: message, loading: false });
-163:       }
-164:     }
-165:   },
-166: 
-167:   reset: () => set(initialState),
-168: }));
-169: ```
-170: 
-171: ### 4. Selector Stability (Zustand v5)
-172: 
-173: Returning a new object literal from a selector causes infinite re-renders in Zustand v5 (`useSyncExternalStore` requires referential stability). Use atomic selectors or `useShallow`:
-174: 
-175: ```tsx
-176: "use client";
-177: 
-178: import { useShallow } from "zustand/react/shallow";
-179: 
-180: import { useUserStore } from "@/stores/user-store";
-181: 
-182: // Preferred: atomic selectors
-183: const name = useUserStore((state) => state.name);
-184: const count = useUserStore((state) => state.count);
-185: 
-186: // Multiple fields: wrap in `useShallow`
-187: const { name, count } = useUserStore(
-188:   useShallow((state) => ({
-189:     name: state.name,
-190:     count: state.count,
-191:   })),
-192: );
-193: ```
-194: 
-195: ### 5. Derived State
-196: 
-197: Compute derived values in selectors (for primitives) or `useMemo` (for arrays/objects or heavy work)—never store duplicate derived fields that can drift out of sync:
-198: 
-199: ```tsx
-200: // Primitive derived value directly in selector
-201: const totalItems = useCartStore((state) => state.items.length);
-202: 
-203: // Object/array derivation memoized outside the selector
-204: const items = useCartStore((state) => state.items);
-205: const activeItems = useMemo(() => items.filter((item) => item.active), [items]);
-206: ```
-207: 
-208: ### 6. Subscriptions Outside React (`subscribeWithSelector`)
-209: 
-210: Use `subscribeWithSelector` when reacting to specific slice changes outside components (analytics, debounced sync, audio, non-React canvas engines):
-211: 
-212: ```ts
-213: import { create } from "zustand";
-214: import { subscribeWithSelector } from "zustand/middleware";
-215: 
-216: interface SyncStore {
-217:   dirty: boolean;
-218:   markDirty: () => void;
-219: }
-220: 
-221: export const useSyncStore = create<SyncStore>()(
-222:   subscribeWithSelector((set) => ({
-223:     dirty: false,
-224:     markDirty: () => set({ dirty: true }),
-225:   })),
-226: );
-227: 
-228: // Always clean up returned unsubscribe handle in effects or teardown hooks
-229: const unsubscribe = useSyncStore.subscribe(
-230:   (state) => state.dirty,
-231:   (dirty, prevDirty) => {
-232:     if (dirty && !prevDirty) {
-233:       scheduleBackgroundFlush();
-234:     }
-235:   },
-236: );
-237: ```
-238: 
-239: ### 7. Middleware (`persist` & `devtools`)
-240: 
-241: Use the curried `create<Store>()(...)` form whenever wrapping with middleware. Keep `partialize` explicit so transient flags (`loading`, `error`) are never written to `localStorage`:
-242: 
-243: ```ts
-244: import { create } from "zustand";
-245: import { devtools, persist } from "zustand/middleware";
-246: 
-247: interface PreferencesStore {
-248:   sidebarCollapsed: boolean;
-249:   setSidebarCollapsed: (collapsed: boolean) => void;
-250: }
-251: 
-252: export const usePreferencesStore = create<PreferencesStore>()(
-253:   devtools(
-254:     persist(
-255:       (set) => ({
-256:         sidebarCollapsed: false,
-257:         setSidebarCollapsed: (collapsed) =>
-258:           set({ sidebarCollapsed: collapsed }, false, "preferences/setSidebar"),
-259:       }),
-260:       {
-261:         name: "app-preferences",
-262:         partialize: (state) => ({ sidebarCollapsed: state.sidebarCollapsed }),
-263:       },
-264:     ),
-265:     {
-266:       name: "PreferencesStore",
-267:       enabled: process.env.NODE_ENV === "development",
-268:     },
-269:   ),
-270: );
-271: ```
-272: 
-273: ### 8. Testing Stores
-274: 
-275: Reset store state in `beforeEach` via `initialState` so tests never leak state across cases:
-276: 
-277: ```ts
-278: import { beforeEach, describe, expect, it } from "vitest";
-279: 
-280: import { useCounterStore } from "@/stores/counter-store";
-281: 
-282: describe("useCounterStore", () => {
-283:   beforeEach(() => {
-284:     useCounterStore.getState().reset();
-285:   });
-286: 
-287:   it("increments count synchronously", () => {
-288:     useCounterStore.getState().increment();
-289:     expect(useCounterStore.getState().count).toBe(1);
-290:   });
-291: });
-292: ```
-293: 
-294: ## Common Pitfalls
-295: 
-296: | Pitfall                                                                        | Fix                                                                                                                              |
-297: | :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-298: | Object selector without `useShallow` (`useStore((s) => ({ a: s.a, b: s.b }))`) | Triggers infinite re-render loops in Zustand v5—use atomic selectors or `useShallow` from `zustand/react/shallow`                |
-299: | Stale state read after `await`                                                 | Read via `get()` inside store actions or `useStore.getState()` inside async handlers                                             |
-300: | Reading/mutating a module-level store inside Server Components                 | Restrict Zustand stores to `"use client"` components; pass server data as props                                                  |
-301: | Hydration mismatch with `persist` middleware                                   | `localStorage` differs from SSR defaults—guard persisted UI with a hydrated flag (`onRehydrateStorage`) or `skipHydration: true` |
-302: | Untyped `create((set) => ({ items: [] }))`                                     | Always pass an explicit interface with `create<MyStore>()(...)` for strict TypeScript                                            |
-303: | Out-of-order async responses overwriting newer state                           | Track a monotonically increasing `activeRequestId` (or `AbortController`) before `await` and verify before calling `set()`       |
-304: | Missing `devtools` production guard                                            | Pass `enabled: process.env.NODE_ENV === "development"` (or omit `devtools` in production)                                        |
-````
-
 ## File: biome.json
 ````json
  1: {
@@ -1613,6 +1585,315 @@ repomix.config.json
 32: 		}
 33: 	}
 34: }
+````
+
+## File: repomix.config.json
+````json
+ 1: {
+ 2:   "$schema": "https://repomix.com/schemas/1.19.0/schema.json",
+ 3:   "output": {
+ 4:     "filePath": ".context/skills.md",
+ 5:     "style": "markdown",
+ 6:     "filePathStyle": "target-relative",
+ 7:     "fileSummary": true,
+ 8:     "directoryStructure": true,
+ 9:     "files": true,
+10:     "removeComments": false,
+11:     "showLineNumbers": true
+12:   },
+13:   "ignore": {
+14:     "useGitignore": true,
+15:     "useDefaultPatterns": true,
+16:     "customPatterns": [
+17:       ".agents/**",
+18:       ".claude/**",
+19:       ".context/**",
+20:       "dump/**",
+21:       "docs/**",
+22:       "todo.md",
+23:       "skills-lock.json"
+24:     ]
+25:   },
+26:   "security": {
+27:     "enableSecurityCheck": true
+28:   },
+29:   "tokenCount": {
+30:     "encoding": "o200k_base"
+31:   }
+32: }
+````
+
+## File: skills/nextjs-project-structure/references/cva-and-layout.md
+````markdown
+ 1: # Variants (`cva`) & Layout Wrapper
+ 2: 
+ 3: ## Rules
+ 4: 
+ 5: - **ALWAYS** use `cva` for components with several variants or sizes. For a one-off condition, use `cn()` alone.
+ 6: - **ALWAYS** pass `cva` output through `cn()` with the caller's `className` last, so Tailwind conflicts resolve.
+ 7: - **ALWAYS** export the `*Variants` function so links can share the style.
+ 8: - **ALWAYS** use `MaxWidthWrapper` for page-width containment, once per horizontal band.
+ 9: 
+10: ## Setup
+11: 
+12: ```bash
+13: pnpm add class-variance-authority cn @base-ui/react
+14: ```
+15: 
+16: `cn` is exported from `@/lib/utils` (see `lib-and-config.md`).
+17: 
+18: ## Button
+19: 
+20: ```tsx
+21: // src/components/ui/button.tsx
+22: import { Button as BaseButton } from "@base-ui/react/button";
+23: import { cva, type VariantProps } from "class-variance-authority";
+24: import type { ComponentProps } from "react";
+25: 
+26: import { cn } from "@/lib/utils";
+27: 
+28: export const buttonVariants = cva(
+29:   "inline-flex items-center justify-center gap-2 font-medium transition-colors data-disabled:pointer-events-none data-disabled:opacity-50",
+30:   {
+31:     variants: {
+32:       variant: {
+33:         primary: "bg-fg text-canvas hover:bg-fg/90",
+34:         outline: "border border-line bg-surface text-fg hover:bg-canvas",
+35:       },
+36:       size: {
+37:         sm: "h-8 px-3 text-xs",
+38:         md: "h-9 px-4 text-sm",
+39:       },
+40:     },
+41:     defaultVariants: { variant: "primary", size: "md" },
+42:   },
+43: );
+44: 
+45: type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> &
+46:   VariantProps<typeof buttonVariants> & { className?: string };
+47: 
+48: export function Button({ className, variant, size, ...props }: ButtonProps) {
+49:   return (
+50:     <BaseButton
+51:       className={cn(buttonVariants({ variant, size }), className)}
+52:       {...props}
+53:     />
+54:   );
+55: }
+56: ```
+57: 
+58: ## Link Styled as a Button
+59: 
+60: Keep link semantics. Style `<Link>` directly instead of rendering it through `Button`.
+61: 
+62: ```tsx
+63: <Link
+64:   href="/docs"
+65:   className={buttonVariants({ variant: "outline", size: "sm" })}
+66: >
+67:   Read Docs
+68: </Link>
+69: ```
+70: 
+71: ## Max Width Wrapper
+72: 
+73: ```tsx
+74: // src/components/max-width-wrapper.tsx
+75: import type { ComponentProps } from "react";
+76: 
+77: import { cn } from "@/lib/utils";
+78: 
+79: export function MaxWidthWrapper({
+80:   className,
+81:   ...props
+82: }: ComponentProps<"div">) {
+83:   return (
+84:     <div
+85:       className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
+86:       {...props}
+87:     />
+88:   );
+89: }
+90: ```
+91: 
+92: Put full-width backgrounds and borders on the outer `<section>`, and the wrapper inside it.
+````
+
+## File: skills/nextjs-project-structure/references/zustand.md
+````markdown
+  1: # Client State (`zustand`)
+  2: 
+  3: Placement and setup rules for Zustand v5, plus the patterns that prevent bugs.
+  4: 
+  5: ## Rules
+  6: 
+  7: - **ALWAYS** use Zustand for shared, frequently changing client state.
+  8: - **NEVER** copy server data or URL filters (search, page, tab) into a store.
+  9: - **ALWAYS** keep a single-feature store in `src/features/<feature>/stores/`. Move it to `src/stores/` when a second feature imports it.
+ 10: - **ALWAYS** name files `<domain>-store.ts` and type them with `create<Store>()(...)`.
+ 11: - **NEVER** read or write a store in a Server Component.
+ 12: - **ALWAYS** select single fields, or use `useShallow` for object selectors.
+ 13: - **NEVER** store values you can derive.
+ 14: 
+ 15: ## Setup
+ 16: 
+ 17: ```bash
+ 18: pnpm add zustand
+ 19: ```
+ 20: 
+ 21: ## Selectors
+ 22: 
+ 23: ```tsx
+ 24: const name = useUserStore((state) => state.name);
+ 25: 
+ 26: const profile = useUserStore(
+ 27:   useShallow((state) => ({ name: state.name, role: state.role })),
+ 28: );
+ 29: ```
+ 30: 
+ 31: `useShallow` comes from `zustand/react/shallow`. Without it, a new object on each call causes a render loop.
+ 32: 
+ 33: ## Async Actions
+ 34: 
+ 35: Read with `get()` after `await`, and ignore superseded responses. `reset` must advance the request id, never rewind it.
+ 36: 
+ 37: ```ts
+ 38: // src/stores/item-store.ts
+ 39: import { create } from "zustand";
+ 40: 
+ 41: interface Item {
+ 42:   id: string;
+ 43:   title: string;
+ 44: }
+ 45: 
+ 46: interface ItemStore {
+ 47:   item: Item | null;
+ 48:   loading: boolean;
+ 49:   error: string | null;
+ 50:   requestId: number;
+ 51:   fetchItem: (id: string) => Promise<void>;
+ 52:   reset: () => void;
+ 53: }
+ 54: 
+ 55: const initialState = { item: null, loading: false, error: null };
+ 56: 
+ 57: export const useItemStore = create<ItemStore>()((set, get) => ({
+ 58:   ...initialState,
+ 59:   requestId: 0,
+ 60: 
+ 61:   fetchItem: async (id) => {
+ 62:     const requestId = get().requestId + 1;
+ 63:     set({ loading: true, error: null, requestId });
+ 64: 
+ 65:     try {
+ 66:       const response = await fetch(`/api/items/${id}`);
+ 67:       if (!response.ok) {
+ 68:         throw new Error(`Request failed: ${response.status}`);
+ 69:       }
+ 70:       const item = (await response.json()) as Item;
+ 71:       if (get().requestId === requestId) {
+ 72:         set({ item, loading: false });
+ 73:       }
+ 74:     } catch (error: unknown) {
+ 75:       if (get().requestId === requestId) {
+ 76:         const message = error instanceof Error ? error.message : "Load failed";
+ 77:         set({ error: message, loading: false });
+ 78:       }
+ 79:     }
+ 80:   },
+ 81: 
+ 82:   reset: () =>
+ 83:     set((state) => ({ ...initialState, requestId: state.requestId + 1 })),
+ 84: }));
+ 85: ```
+ 86: 
+ 87: ## Persisted State
+ 88: 
+ 89: Persist only what is needed, and render it only after hydration.
+ 90: 
+ 91: ```ts
+ 92: // src/stores/preferences-store.ts
+ 93: import { env } from "@env";
+ 94: import { useSyncExternalStore } from "react";
+ 95: import { create } from "zustand";
+ 96: import { devtools, persist } from "zustand/middleware";
+ 97: 
+ 98: interface PreferencesStore {
+ 99:   collapsed: boolean;
+100:   setCollapsed: (collapsed: boolean) => void;
+101: }
+102: 
+103: export const usePreferencesStore = create<PreferencesStore>()(
+104:   devtools(
+105:     persist(
+106:       (set) => ({
+107:         collapsed: false,
+108:         setCollapsed: (collapsed) => set({ collapsed }),
+109:       }),
+110:       {
+111:         name: "app-preferences",
+112:         partialize: (state) => ({ collapsed: state.collapsed }),
+113:       },
+114:     ),
+115:     { enabled: env.NODE_ENV === "development" },
+116:   ),
+117: );
+118: 
+119: export function usePreferencesHydrated() {
+120:   return useSyncExternalStore(
+121:     (onChange) => usePreferencesStore.persist.onFinishHydration(onChange),
+122:     () => usePreferencesStore.persist.hasHydrated(),
+123:     () => false,
+124:   );
+125: }
+126: ```
+127: 
+128: ## Stores Seeded With Server Data
+129: 
+130: A module-level store is shared across server renders. When initial values come from the server, create one store per provider instead.
+131: 
+132: ```tsx
+133: // src/stores/cart-store-provider.tsx
+134: "use client";
+135: 
+136: import { createContext, type ReactNode, useContext, useState } from "react";
+137: import { createStore, useStore } from "zustand";
+138: 
+139: interface CartStore {
+140:   ids: string[];
+141:   add: (id: string) => void;
+142: }
+143: 
+144: function createCartStore(ids: string[]) {
+145:   return createStore<CartStore>()((set) => ({
+146:     ids,
+147:     add: (id) => set((state) => ({ ids: [...state.ids, id] })),
+148:   }));
+149: }
+150: 
+151: const CartContext = createContext<ReturnType<typeof createCartStore> | null>(
+152:   null,
+153: );
+154: 
+155: export function CartStoreProvider({
+156:   initialIds,
+157:   children,
+158: }: {
+159:   initialIds: string[];
+160:   children: ReactNode;
+161: }) {
+162:   const [store] = useState(() => createCartStore(initialIds));
+163:   return <CartContext value={store}>{children}</CartContext>;
+164: }
+165: 
+166: export function useCartStore<T>(selector: (state: CartStore) => T) {
+167:   const store = useContext(CartContext);
+168:   if (!store) {
+169:     throw new Error("useCartStore must be used inside CartStoreProvider");
+170:   }
+171:   return useStore(store, selector);
+172: }
+173: ```
 ````
 
 ## File: package.json
@@ -1667,15 +1948,89 @@ repomix.config.json
 16: 
 17: ## Available Skills
 18: 
-19: | Skill | Description |
-20: | --- | --- |
-21: | [`nextjs-project-structure`](./skills/nextjs-project-structure/SKILL.md) | Next.js App Router folder layout, feature modules, shared-code promotion, `@t3-oss/env-nextjs`, Tailwind v4 tokens, Base UI, Hugeicons, CVA, Zustand, Boneyard skeletons, and Biome tooling. |
+19: | Skill                                                                    | Description                                                                                                                                                                                                 |
+20: | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+21: | [`nextjs-project-structure`](./skills/nextjs-project-structure/SKILL.md) | Next.js App Router folder layout, feature modules, shared-code promotion, `@t3-oss/env-nextjs`, Tailwind v4 tokens, Base UI, Hugeicons, CVA, TanStack Form, Zustand, Boneyard skeletons, and Biome tooling. |
 22: 
 23: ## Structure
 24: 
 25: Each skill follows progressive disclosure:
-26: - `SKILL.md` — triggers, core rules, and conditional routing
-27: - `references/` — detailed guides loaded only when relevant
+26: 
+27: - `SKILL.md` — triggers, core rules, and conditional routing
+28: - `references/` — detailed guides loaded only when relevant
+````
+
+## File: skills/nextjs-project-structure/references/styling-and-tokens.md
+````markdown
+ 1: # Styling & Tokens (Tailwind v4)
+ 2: 
+ 3: ## Rules
+ 4: 
+ 5: - **ALWAYS** define theme tokens in `@theme` in `src/styles/global.css`.
+ 6: - **NEVER** use `@theme inline` for themed colors; `.dark` overrides must swap at runtime.
+ 7: - **ALWAYS** use semantic utilities in components: `bg-surface`, `text-fg-muted`, `border-line`, `rounded-card`, `shadow-card`.
+ 8: - **NEVER** use primitives (`sand-100`, `sage-500`) outside `global.css`.
+ 9: - **NEVER** put hex or oklch values in components, use `style={{}}` for colors, shadows or radii, or write `bg-[var(--color-x)]`.
+10: - **NEVER** write `dark:` color utilities. Override semantic tokens under `.dark`.
+11: 
+12: ## Naming
+13: 
+14: - Pattern: `--color-<role>[-<variant>]` in kebab-case.
+15: - Don't repeat the utility prefix: `--color-canvas`, not `--color-bg-canvas`.
+16: - Suffixes: `-subtle` (tinted background), `-line` (border), `-solid` (strong fill), `-fg` (text).
+17: - Don't reuse Tailwind palette names (`stone`, `amber`, `rose`, `slate`) for custom primitives.
+18: - Number primitives from 50 (lightest) to 950 (darkest).
+19: - Custom classes use `@utility`, kebab-case, with no project prefix.
+20: 
+21: ## Starter `src/styles/global.css`
+22: 
+23: The values are placeholders. Keep the project's own palette.
+24: 
+25: ```css
+26: @import "tailwindcss";
+27: 
+28: @theme {
+29:   --color-sand-50: oklch(0.98 0.006 85);
+30:   --color-sand-200: oklch(0.91 0.015 85);
+31:   --color-sand-900: oklch(0.23 0.012 85);
+32:   --color-sage-500: oklch(0.62 0.07 150);
+33: 
+34:   --color-canvas: var(--color-sand-50);
+35:   --color-surface: white;
+36:   --color-fg: var(--color-sand-900);
+37:   --color-fg-muted: oklch(0.5 0.012 85);
+38:   --color-line: var(--color-sand-200);
+39:   --color-accent-solid: var(--color-sage-500);
+40: 
+41:   --radius-card: 0.75rem;
+42:   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
+43: }
+44: 
+45: .dark {
+46:   --color-canvas: var(--color-sand-900);
+47:   --color-surface: oklch(0.28 0.012 85);
+48:   --color-fg: var(--color-sand-50);
+49:   --color-fg-muted: oklch(0.72 0.012 85);
+50:   --color-line: oklch(0.38 0.012 85);
+51: }
+52: 
+53: body {
+54:   position: relative;
+55:   background-color: var(--color-canvas);
+56:   color: var(--color-fg);
+57: }
+58: ```
+59: 
+60: ## Class Best Practices
+61: 
+62: - **ALWAYS** write complete class names. Map variants to full strings; never build them like `` `bg-${tone}-solid` ``.
+63: - **ALWAYS** merge conditional classes with `cn()`, and use `cva` for variants (see `cva-and-layout.md`).
+64: - **ALWAYS** design mobile first, then add `sm:`, `md:`, `lg:`.
+65: - Prefer scale values (`p-4`) over arbitrary ones (`p-[17px]`).
+66: - Prefer `gap-*` over `space-*`, and `size-*` when width equals height.
+67: - Keep visible keyboard focus with `focus-visible:` styles.
+68: - Add `motion-reduce:` variants to noticeable animation.
+69: - Avoid `!important` and `@apply`. Extract a component before extracting a class.
 ````
 
 ## File: .gitignore
@@ -1686,197 +2041,64 @@ repomix.config.json
 4: *.log
 5: 
 6: dump
+7: .context/
 ````
 
 ## File: skills/nextjs-project-structure/SKILL.md
 ````markdown
-  1: ---
-  2: name: nextjs-project-structure
-  3: description: >-
-  4:   Enforces a Next.js App Router project architecture and standard stack: page
-  5:   routes in `src/app/(pages)/`, feature modules in `src/features/<feature>/`,
-  6:   shared code promotion rules, `src/lib/` utilities and `config.ts`, root
-  7:   `env.ts` validated with `@t3-oss/env-nextjs`, and kebab-case naming. Also
-  8:   routes to reference guides for Tailwind v4 tokens, Base UI, Hugeicons, CVA,
-  9:   Zustand, Boneyard skeletons, Biome, and maintenance scripts. Use whenever
- 10:   scaffolding or configuring a Next.js project, creating routes, features,
- 11:   components, stores, loading skeletons, or deciding where a file belongs. Do
- 12:   NOT use for non-Next.js repos, backend-only packages, or pure copywriting.
- 13: ---
- 14: 
- 15: # Next.js Project Structure & Stack
- 16: 
- 17: Enforce this layout, naming convention, and reference routing whenever creating, moving, or configuring files in a Next.js App Router project.
- 18: 
- 19: ## Reference Routing
- 20: 
- 21: Read the matching reference file **before** writing code in that area:
- 22: 
- 23: | Task / Condition                                                                             | Read First                         |
- 24: | -------------------------------------------------------------------------------------------- | ---------------------------------- |
- 25: | Styling, theme variables, dark mode, or `src/styles/global.css`                              | `references/styling-and-tokens.md` |
- 26: | Adding UI primitives, icons, CVA variants, or `MaxWidthWrapper`                              | `references/ui-stack.md`           |
- 27: | Looking up `@base-ui/react` component or handbook docs                                       | `references/base-ui-docs.md`       |
- 28: | Setting up Biome, `.vscode/`, `package.json` scripts, or `scripts/*.mts`                     | `references/tooling-and-biome.md`  |
- 29: | Creating or debugging Zustand stores or async store actions                                  | `references/zustand-patterns.md`   |
- 30: | Adding loading states or skeletons (only if `boneyard-js` is in `package.json` or requested) | `references/boneyard-skeletons.md` |
- 31: 
- 32: ## 1. Top-Level Layout
- 33: 
- 34: ```text
- 35: env.ts                          # project root, next to next.config.ts
- 36: next.config.ts
- 37: biome.json
- 38: package.json
- 39: boneyard.config.json            # only with Boneyard
- 40: .vscode/
- 41: ├── extensions.json
- 42: └── settings.json
- 43: scripts/
- 44: ├── clean-modules.mts
- 45: └── fix-and-check.mts
- 46: src/
- 47: ├── app/
- 48: │   ├── layout.tsx
- 49: │   ├── not-found.tsx
- 50: │   ├── error.tsx
- 51: │   ├── global-error.tsx
- 52: │   ├── loading.tsx
- 53: │   ├── api/
- 54: │   └── (pages)/
- 55: │       ├── page.tsx
- 56: │       └── <segment>/
- 57: │           └── page.tsx
- 58: ├── bones/                      # only with Boneyard, generated
- 59: ├── features/
- 60: │   └── <feature>/
- 61: │       ├── components/
- 62: │       ├── hooks/
- 63: │       ├── actions/
- 64: │       ├── queries/
- 65: │       ├── types/
- 66: │       └── constants/
- 67: ├── components/
- 68: │   ├── boneyard.tsx            # only with Boneyard
- 69: │   ├── max-width-wrapper.tsx
- 70: │   └── ui/
- 71: │       └── icon.tsx
- 72: ├── hooks/
- 73: ├── types/
- 74: ├── styles/
- 75: │   └── global.css
- 76: └── lib/
- 77:     ├── config.ts
- 78:     ├── utils.ts
- 79:     └── <file-name>.ts
- 80: ```
- 81: 
- 82: ## 2. Routes (`src/app/`)
- 83: 
- 84: - Put every UI page inside the `(pages)` route group: `src/app/(pages)/...`.
- 85: - Put route handlers in `src/app/api/`.
- 86: - Keep special files at the `src/app/` root: `layout.tsx`, `not-found.tsx`, `error.tsx`, `global-error.tsx`, `loading.tsx`.
- 87: - Keep route files thin—compose and import UI/logic from `src/features/<feature>/`.
- 88: - Keep global styles in `src/styles/global.css` and import it in `src/app/layout.tsx`:
- 89: 
- 90: ```ts
- 91: import "@/styles/global.css";
- 92: ```
- 93: 
- 94: ## 3. Features (`src/features/<feature>/`)
- 95: 
- 96: - Create one kebab-case folder per feature (e.g., `src/features/auth/`).
- 97: - Keep all code used only by that feature inside its folder.
- 98: - Create only the subfolders you actually need:
- 99:   - `components/` — feature UI components
-100:   - `hooks/` — feature hooks
-101:   - `actions/` — server actions
-102:   - `queries/` — data fetching
-103:   - `types/` — TypeScript types
-104:   - `constants/` — feature constants
-105: 
-106: Example:
-107: 
-108: ```text
-109: src/features/auth/
-110: ├── components/
-111: │   ├── login-form.tsx
-112: │   └── auth-card.tsx
-113: ├── hooks/
-114: │   └── use-session.ts
-115: ├── actions/
-116: │   └── sign-in.ts
-117: └── types/
-118:     └── auth.ts
-119: ```
-120: 
-121: ## 4. Shared Code Promotion
-122: 
-123: - Code used by **one** feature stays inside that feature.
-124: - As soon as **two or more** features import the same file, move it to a shared folder and update all imports:
-125: 
-126: | Shared File                                                                                | Destination              |
-127: | ------------------------------------------------------------------------------------------ | ------------------------ |
-128: | Small reusable UI primitive (`button.tsx`, `card.tsx`, `icon.tsx`)                         | `src/components/ui/`     |
-129: | Shared composite component (`site-header.tsx`, `site-footer.tsx`, `max-width-wrapper.tsx`) | `src/components/`        |
-130: | Shared hook                                                                                | `src/hooks/`             |
-131: | Shared type                                                                                | `src/types/`             |
-132: | Shared library / client (`db.ts`, `auth.ts`, `fonts.ts`, `config.ts`)                      | `src/lib/<file-name>.ts` |
-133: 
-134: ## 5. Lib & App Config (`src/lib/`)
-135: 
-136: see `references/lib-and-config.md` for full setup instructions.
-137: 
-138: ## 6. Environment (`env.ts`)
-139: 
-140: (See `references/env-setup.md` for full setup instructions.)
-141: 
-142: ## 7. Tooling and scripts
-143: 
-144: see `references/tooling-and-biome.md` for full setup instructions.
-145: 
-146: ## 8. Icons use
-147: 
-148: see `references/icons.md` for full setup instructions.
-149: 
-150: ## 9. CVA and layout
-151: see `references/cva-and-layout.md` for full setup instructions.
-152: 
-153: ## 10. Zustand patterns
-154: see `references/zustand.md` for full setup instructions.
-155: 
-156: ## 7. Naming Rules
-157: 
-158: - Use `kebab-case` for all files and folders (`auth-panel.tsx`, `use-social-login.ts`).
-159: - Do **not** use `PascalCase` or `camelCase` filenames.
-160: - Allowed exceptions:
-161:   - Next.js route conventions: `[id]`, `[...slug]`, `(pages)`, `@slot`
-162:   - Standard root files: `README.md`, `SKILL.md`, `LICENSE`, `Dockerfile`, `.env*`
-163: - Never name a route or feature folder `.turbo`, `dist`, `.next`, `out`, or `coverage` (reserved by `scripts/clean-modules.mts`).
-164: 
-165: ## 8. File Placement Quick Lookup
-166: 
-167: | What You Are Adding                | Where It Goes                                    |
-168: | ---------------------------------- | ------------------------------------------------ |
-169: | New page                           | `src/app/(pages)/<segment>/page.tsx`             |
-170: | New API endpoint                   | `src/app/api/<segment>/route.ts`                 |
-171: | 404 or error boundary              | `src/app/` root                                  |
-172: | Single-feature component / hook    | `src/features/<feature>/components/` or `hooks/` |
-173: | Code shared by 2+ features         | Shared folder from Section 4                     |
-174: | Small reusable UI piece            | `src/components/ui/`                             |
-175: | DB client, auth, fonts, app config | `src/lib/<file-name>.ts`                         |
-176: | `cn` helper                        | `src/lib/utils.ts`                               |
-177: | Environment schema                 | `env.ts` (project root)                          |
-178: | Maintenance script                 | `scripts/<file-name>.mts`                        |
-179: | Editor settings                    | `.vscode/`                                       |
-180: 
-181: ## 9. Verification
-182: 
-183: Before finishing any structural or setup task, run:
-184: 
-185: ```bash
-186: pnpm script:check:all
-187: ```
-188: 
-189: Confirm Biome formatting/linting and TypeScript typechecking pass with zero errors.
+ 1: ---
+ 2: name: nextjs-project-structure
+ 3: description: >-
+ 4:   Project structure and standard stack for Next.js App Router apps: folder
+ 5:   layout, feature modules, kebab-case naming, env validation, Tailwind v4
+ 6:   tokens, Base UI, icons, CVA, TanStack Form, Zustand, Boneyard skeletons,
+ 7:   Biome, and maintenance scripts. Use whenever setting up a Next.js project,
+ 8:   adding or moving a route, feature, component, form, store, style, or loading
+ 9:   state, or deciding where a file belongs. Do not use for non-Next.js or
+10:   backend-only projects.
+11: ---
+12: 
+13: # Next.js Project Structure & Stack
+14: 
+15: ## Workflow
+16: 
+17: 1. Check `package.json` and the existing folders.
+18: 2. Read every reference below that matches the task, before writing code.
+19: 3. Make the change.
+20: 4. Run `pnpm script:check:all` (it also rewrites files with Biome). If the script is missing, run the project's own lint and typecheck.
+21: 
+22: ## Reference Routing
+23: 
+24: All paths are inside `references/`.
+25: 
+26: | Task                                                            | Read                     |
+27: | :-------------------------------------------------------------- | :----------------------- |
+28: | Creating, moving or placing files and folders                   | `project-structure.md`   |
+29: | Writing or editing any code                                     | `code-style.md`          |
+30: | `src/lib/`, `cn`, app config, fonts, server clients             | `lib-and-config.md`      |
+31: | Environment variables                                           | `env-setup.md`           |
+32: | Styling, Tailwind classes, theme tokens, dark mode              | `styling-and-tokens.md`  |
+33: | Variants, buttons, page width                                   | `cva-and-layout.md`      |
+34: | Dialogs, menus, selects and other primitives                    | `base-ui.md`             |
+35: | Interface or brand icons                                        | `icons.md`               |
+36: | Forms and validation                                            | `forms.md`               |
+37: | Shared client state                                             | `zustand.md`             |
+38: | Loading states, only if `boneyard-js` is installed or requested | `boneyard.md`            |
+39: | Project setup, Biome, scripts, editor settings, Repomix         | `tooling-and-scripts.md` |
+40: 
+41: ## Core Rules
+42: 
+43: - Pages live in `src/app/(pages)/`; route handlers in `src/app/api/`. Keep route files thin.
+44: - Feature code lives in `src/features/<feature>/`. Move it to a shared folder when a second feature imports it.
+45: - Files and folders use kebab-case.
+46: - Import `cn` from `@/lib/utils` and `env` from `@env`.
+47: - Use `pnpm`.
+48: - Use clear names; comment only to explain why.
+49: - Create files, folders and dependencies only when needed.
+50: 
+51: ## Existing Projects
+52: 
+53: - Follow these rules for new code.
+54: - **NEVER** migrate libraries, rename or move existing files, or overwrite config unless the user asks.
+55: - If the project conflicts with this skill, say so and ask which to follow.
 ````

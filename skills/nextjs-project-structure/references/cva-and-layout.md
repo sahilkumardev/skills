@@ -30,8 +30,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-foreground text-background hover:bg-foreground/90",
-        outline: "border bg-background hover:bg-muted",
+        primary: "bg-fg text-canvas hover:bg-fg/90",
+        outline: "border border-line bg-surface text-fg hover:bg-canvas",
       },
       size: {
         sm: "h-8 px-3 text-xs",

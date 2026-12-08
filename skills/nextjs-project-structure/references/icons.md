@@ -182,14 +182,14 @@ export function SocialLinks() {
     <div className="flex items-center gap-3">
       {/* Inherits parent text color */}
       <a
-        href="[https://github.com/example](https://github.com/example)"
+        href="https://github.com/example"
         aria-label="GitHub"
       >
         <BrandIcon icon={siGithub} />
       </a>
 
       {/* Uses official brand hex color */}
-      <a href="[https://x.com/example](https://x.com/example)" aria-label="X">
+      <a href="https://x.com/example" aria-label="X">
         <BrandIcon brandColor icon={siX} size={16} />
       </a>
     </div>

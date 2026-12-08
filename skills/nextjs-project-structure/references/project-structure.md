@@ -25,6 +25,7 @@ src/
 │   ├── hooks/
 │   ├── actions/
 │   ├── queries/
+│   ├── schemas/
 │   ├── stores/
 │   ├── types/
 │   └── constants/

@@ -44,7 +44,7 @@ A custom component passed to `render` must forward all props and `ref` to its DO
 ## Styling and Forms
 
 - Style states with data attributes, for example `data-disabled:opacity-50`. Each component's docs list its attributes.
-- With `react-hook-form`, wrap controlled Base UI inputs in `Controller`.
+- With `@tanstack/react-form`, connect Base UI controls via `<form.Field>` and `Field.Root` (see `forms.md`).
 
 ## Docs Lookup
 

@@ -29,7 +29,7 @@ Create `biome.json` in the project root (or merge into an existing `biome.json` 
 
 ```json
 {
-  "$schema": "[https://biomejs.dev/schemas/latest/schema.json](https://biomejs.dev/schemas/latest/schema.json)",
+  "$schema": "(https://biomejs.dev/schemas/latest/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -378,7 +378,7 @@ Create `repomix.config.json` in the project root (or merge into an existing one)
 
 ```json
 {
-  "$schema": "[https://repomix.com/schemas/latest/schema.json](https://repomix.com/schemas/latest/schema.json)",
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
   "output": {
     "filePath": ".context/<project-name>.md",
     "style": "markdown",

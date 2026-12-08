@@ -4,10 +4,10 @@ description: >-
   Project structure and standard stack for Next.js App Router apps: folder
   layout, feature modules, kebab-case naming, env validation, Tailwind v4
   tokens, Base UI, icons, CVA, TanStack Form, Zustand, Boneyard skeletons,
-  Biome, maintenance scripts and PRDs. Use whenever setting up a Next.js
-  project, adding or moving a route, feature, component, form, store, style or
-  loading state, deciding where a file belongs, or writing a PRD for a Next.js
-  feature. Do not use for non-Next.js or backend-only projects.
+  Biome, and maintenance scripts. Use whenever setting up a Next.js project,
+  adding or moving a route, feature, component, form, store, style, or loading
+  state, or deciding where a file belongs. Do not use for non-Next.js or
+  backend-only projects.
 ---
 
 # Next.js Project Structure & Stack
@@ -38,8 +38,6 @@ All paths are inside `references/`.
 | Loading states, only if `boneyard-js` is installed or requested | `boneyard.md`            |
 | Project setup, Biome, scripts, editor settings, Repomix         | `tooling-and-scripts.md` |
 
-Copy setup files from `assets/` as described in `tooling-and-scripts.md`.
-
 ## Core Rules
 
 - Pages live in `src/app/(pages)/`; route handlers in `src/app/api/`. Keep route files thin.
@@ -55,3 +53,4 @@ Copy setup files from `assets/` as described in `tooling-and-scripts.md`.
 - Follow these rules for new code.
 - **NEVER** migrate libraries, rename or move existing files, or overwrite config unless the user asks.
 - If the project conflicts with this skill, say so and ask which to follow.
+ 
