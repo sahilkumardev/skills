@@ -147,6 +147,12 @@ see `references/tooling-and-biome.md` for full setup instructions.
 
 see `references/icons.md` for full setup instructions.
 
+## 9. CVA and layout
+see `references/cva-and-layout.md` for full setup instructions.
+
+## 10. Zustand patterns
+see `references/zustand.md` for full setup instructions.
+
 ## 7. Naming Rules
 
 - Use `kebab-case` for all files and folders (`auth-panel.tsx`, `use-social-login.ts`).
