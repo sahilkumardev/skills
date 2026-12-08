@@ -132,24 +132,7 @@ src/features/auth/
 | Shared library / client (`db.ts`, `auth.ts`, `fonts.ts`, `config.ts`)                      | `src/lib/<file-name>.ts` |
 
 ## 5. Lib & App Config (`src/lib/`)
-
-- Place shared clients and helpers directly in `src/lib/` named after what they provide (`src/lib/db.ts`, `src/lib/auth.ts`, `src/lib/fonts.ts`).
-- Keep `cn` in `src/lib/utils.ts` and always import it as:
-
-```ts
-import { cn } from "@/lib/utils";
-```
-
-- Store static app-wide metadata and constants in `src/lib/config.ts`:
-
-```ts
-export const config = {
-  name: "my-project",
-  description: "Project description",
-} as const;
-```
-
-Import it as `import { config } from "@/lib/config";`.
+see `references/lib-and-config.md` for full setup instructions.
 
 ## 6. Environment (`env.ts`)
 (See `references/env-setup.md` for full setup instructions.)
