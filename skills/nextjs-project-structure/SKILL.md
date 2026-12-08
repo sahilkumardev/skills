@@ -152,39 +152,7 @@ export const config = {
 Import it as `import { config } from "@/lib/config";`.
 
 ## 6. Environment (`env.ts`)
-
-- Create `env.ts` in the project root next to `next.config.ts`.
-- Install `@t3-oss/env-nextjs` and `zod`:
-
-```bash
-pnpm add @t3-oss/env-nextjs zod
-```
-
-- Define and export `env` using `createEnv`:
-
-```ts
-import { createEnv } from "@t3-oss/env-nextjs";
-import { z } from "zod";
-
-export const env = createEnv({
-  server: {},
-  client: {},
-  experimental__runtimeEnv: {},
-});
-```
-
-- Import `./env` at the top of `next.config.ts` using a relative path so variables validate at startup:
-
-```ts
-// next.config.ts
-import "./env";
-```
-
-- Map `"@env": ["./env.ts"]` in `tsconfig.json` paths and import via `@env` in app code:
-
-```ts
-import { env } from "@env";
-```
+(See `references/env-setup.md` for full setup instructions.)
 
 ## 7. Naming Rules
 
