@@ -137,6 +137,9 @@ see `references/lib-and-config.md` for full setup instructions.
 ## 6. Environment (`env.ts`)
 (See `references/env-setup.md` for full setup instructions.)
 
+## 7. Tooling and scripts
+see `references/tooling-and-biome.md` for full setup instructions.
+
 ## 7. Naming Rules
 
 - Use `kebab-case` for all files and folders (`auth-panel.tsx`, `use-social-login.ts`).
