@@ -132,13 +132,20 @@ src/features/auth/
 | Shared library / client (`db.ts`, `auth.ts`, `fonts.ts`, `config.ts`)                      | `src/lib/<file-name>.ts` |
 
 ## 5. Lib & App Config (`src/lib/`)
+
 see `references/lib-and-config.md` for full setup instructions.
 
 ## 6. Environment (`env.ts`)
+
 (See `references/env-setup.md` for full setup instructions.)
 
 ## 7. Tooling and scripts
+
 see `references/tooling-and-biome.md` for full setup instructions.
+
+## 8. Icons use
+
+see `references/icons.md` for full setup instructions.
 
 ## 7. Naming Rules
 
