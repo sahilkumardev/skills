@@ -29,7 +29,7 @@ Create `biome.json` in the project root (or merge into an existing `biome.json` 
 
 ```json
 {
-	"$schema": "(https://biomejs.dev/schemas/latest/schema.json",
+	"$schema": "https://biomejs.dev/schemas/latest/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
