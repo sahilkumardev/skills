@@ -8,6 +8,11 @@
 	"files": {
 		"ignoreUnknown": false
 	},
+	"markdown": {
+		"parser": {
+			"frontmatter": true
+		}
+	},
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab"

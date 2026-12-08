@@ -1,14 +1,13 @@
 ---
-
 name: nextjs-project-structure
 description: >-
-Project structure and standard stack for Next.js App Router apps: folder
-layout, feature modules, kebab-case naming, env validation, Tailwind v4
-tokens, Base UI, icons, CVA, TanStack Form, Zustand, Boneyard skeletons,
-Biome, and maintenance scripts. Use whenever setting up a Next.js project,
-adding or moving a route, feature, component, form, store, style, or loading
-state, or deciding where a file belongs. Do not use for non-Next.js or
-backend-only projects.
+  Project structure and standard stack for Next.js App Router apps: folder
+  layout, feature modules, kebab-case naming, env validation, Tailwind v4
+  tokens, Base UI, icons, CVA, TanStack Form, Zustand, Boneyard skeletons,
+  Biome, and maintenance scripts. Use whenever setting up a Next.js project,
+  adding or moving a route, feature, component, form, store, style, or loading
+  state, or deciding where a file belongs. Do not use for non-Next.js or
+  backend-only projects.
 ---
 
 # Next.js Project Structure & Stack
