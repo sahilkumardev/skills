@@ -1,99 +1,53 @@
-# Component Variants (`cva`) & Layout Wrapper
-
-Standardizes prop-driven Tailwind variants with `class-variance-authority` and consistent page-width containment with `MaxWidthWrapper`.
+# Variants (`cva`) & Layout Wrapper
 
 ## Rules
 
-- **ALWAYS** use `class-variance-authority` (`cva`) for components with multiple visual variants or sizes (`Button`, `Badge`, `Alert`, `Card`, `Input`).
-- **ALWAYS** wrap the `cva` output with `cn()` from `@/lib/utils` (`cn(buttonVariants({ variant, size }), className)`) so caller-supplied classes resolve Tailwind conflicts cleanly.
-- **ALWAYS** export both the component and its `*Variants` function (plus `VariantProps`) so sibling elements like Next.js `<Link>` can reuse the exact same styles.
-- **NEVER** use `cva` for simple one-off conditional classes—use `cn("base", isActive && "bg-muted", className)` directly.
-- **ALWAYS** use `MaxWidthWrapper` from `@/components/max-width-wrapper` to constrain top-level page sections, headers, and footers instead of repeating `mx-auto max-w-... px-...` across files.
+- **ALWAYS** use `cva` for components with several variants or sizes. For a one-off condition, use `cn()` alone.
+- **ALWAYS** pass `cva` output through `cn()` with the caller's `className` last, so Tailwind conflicts resolve.
+- **ALWAYS** export the `*Variants` function so links can share the style.
+- **ALWAYS** use `MaxWidthWrapper` for page-width containment, once per horizontal band.
 
-## Setup Process
-
-### 1. Install `class-variance-authority`
+## Setup
 
 ```bash
-pnpm add class-variance-authority
+pnpm add class-variance-authority cn @base-ui/react
 ```
 
-### 2. Create `src/components/max-width-wrapper.tsx`
+`cn` is exported from `@/lib/utils` (see `lib-and-config.md`).
 
-Uses `React.ComponentProps<"div">` so standard HTML attributes (`id`, `role`, `data-*`, `aria-*`) type-check cleanly under strict TypeScript, and includes `w-full` so it never collapses inside flex containers:
-
-```tsx
-// src/components/max-width-wrapper.tsx
-import type * as React from "react";
-
-import { cn } from "@/lib/utils";
-
-type MaxWidthWrapperProps = React.ComponentProps<"div">;
-
-export function MaxWidthWrapper({
-  children,
-  className,
-  ...props
-}: MaxWidthWrapperProps) {
-  return (
-    <div
-      className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-```
-
-## Usage Examples
-
-### Variant Component with `cva` + `cn`
+## Button
 
 ```tsx
 // src/components/ui/button.tsx
+import { Button as BaseButton } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 font-medium transition-colors data-disabled:pointer-events-none data-disabled:opacity-50",
   {
     variants: {
       variant: {
         primary: "bg-foreground text-background hover:bg-foreground/90",
-        secondary: "bg-muted text-foreground hover:bg-muted/80",
         outline: "border bg-background hover:bg-muted",
-        ghost: "hover:bg-muted",
       },
       size: {
         sm: "h-8 px-3 text-xs",
         md: "h-9 px-4 text-sm",
-        lg: "h-10 px-5 text-sm",
-        icon: "size-9",
       },
     },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
-type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants>;
+type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> &
+  VariantProps<typeof buttonVariants> & { className?: string };
 
-export function Button({
-  className,
-  variant,
-  size,
-  type = "button",
-  ...props
-}: ButtonProps) {
+export function Button({ className, variant, size, ...props }: ButtonProps) {
   return (
-    <button
-      type={type}
+    <BaseButton
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
@@ -101,43 +55,38 @@ export function Button({
 }
 ```
 
-### Reusing Variants on `<Link>`
+## Link Styled as a Button
+
+Keep link semantics. Style `<Link>` directly instead of rendering it through `Button`.
 
 ```tsx
-import Link from "next/link";
+<Link
+  href="/docs"
+  className={buttonVariants({ variant: "outline", size: "sm" })}
+>
+  Read Docs
+</Link>
+```
 
-import { buttonVariants } from "@/components/ui/button";
+## Max Width Wrapper
 
-export function DocsLink() {
+```tsx
+// src/components/max-width-wrapper.tsx
+import type { ComponentProps } from "react";
+
+import { cn } from "@/lib/utils";
+
+export function MaxWidthWrapper({
+  className,
+  ...props
+}: ComponentProps<"div">) {
   return (
-    <Link href="/docs" variant="outline" size="sm" className={buttonVariants({ variant: "outline", size: "sm" })}>
-      Read Docs
-    </Link>
+    <div
+      className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
+      {...props}
+    />
   );
 }
 ```
 
-### Page Section with `MaxWidthWrapper`
-
-Keep full-bleed backgrounds or borders on the outer `<section>` and place `MaxWidthWrapper` inside to constrain content width:
-
-```tsx
-import { MaxWidthWrapper } from "@/components/max-width-wrapper";
-
-export function HeroSection() {
-  return (
-    <section className="border-b bg-background py-16">
-      <MaxWidthWrapper className="flex flex-col gap-6">
-        <h1 className="text-3xl font-semibold">Build faster</h1>
-      </MaxWidthWrapper>
-    </section>
-  );
-}
-```
-
-## Common Pitfalls
-
-- **Passing `className` only inside `cva` without `cn()`:** `cva` concatenates strings without Tailwind conflict resolution—`buttonVariants({ size: "lg", className: "px-2" })` keeps both `px-5` and `px-2`. Always pass through `cn(buttonVariants({ variant, size }), className)`.
-- **Nesting `MaxWidthWrapper` inside `MaxWidthWrapper`:** Doubles horizontal padding (`px-4` + `px-4`) and misaligns grids. Apply it once per horizontal band.
-- **Omitting `w-full` on `MaxWidthWrapper`:** Inside a `flex flex-col items-center` parent, a container without `w-full` shrinks to fit its content instead of spanning up to `max-w-screen-2xl`.
-- **Typing `...rest` with a narrow prop object:** Always extend `React.ComponentProps<"div">` (or `"button"`) so forwarding `...props` does not fail strict TypeScript checks.
+Put full-width backgrounds and borders on the outer `<section>`, and the wrapper inside it.

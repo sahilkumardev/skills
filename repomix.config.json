@@ -1,0 +1,32 @@
+{
+  "$schema": "https://repomix.com/schemas/1.19.0/schema.json",
+  "output": {
+    "filePath": ".context/skills.md",
+    "style": "markdown",
+    "filePathStyle": "target-relative",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "removeComments": false,
+    "showLineNumbers": true
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      ".agents/**",
+      ".claude/**",
+      ".context/**",
+      "dump/**",
+      "docs/**",
+      "todo.md",
+      "skills-lock.json"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  },
+  "tokenCount": {
+    "encoding": "o200k_base"
+  }
+}
