@@ -38,7 +38,15 @@ export function Icon({
   );
 
   return (
-    <HugeiconsIcon "img" (hasAccessibleName : ? ?? absoluteStrokeWidth="{absoluteStrokeWidth}" aria-hidden="{ariaHidden" color="currentColor" role="{role" size="{size}" strokeWidth="{strokeWidth}" true)} undefined undefined)} {...props}/>
+    <HugeiconsIcon
+      size={size}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth={absoluteStrokeWidth}
+      color="currentColor"
+      aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
+      role={role ?? (hasAccessibleName ? "img" : undefined)}
+      {...props}
+    />
   );
 }
 ```
@@ -51,7 +59,7 @@ import { siGithub } from "simple-icons";
 
 import { Icon } from "@/components/ui/icon";
 
-<Icon icon="{Home01Icon}"/>;
+<Icon icon={Home01Icon} />;
 ```
 
 ## 2. UI Primitives (`@base-ui/react`)
