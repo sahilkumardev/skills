@@ -22,21 +22,21 @@ Popups render in portals. Isolate the app root so they stack above the page:
 
 ```tsx
 // src/app/layout.tsx (inside <body>)
-<div className="isolate">{children}</div>
+<div className="isolate">{children}</div>;
 ```
 
 For backdrops on iOS 26+ Safari, add to `src/styles/global.css`:
 
 ```css
 body {
-  position: relative;
+	position: relative;
 }
 ```
 
 ## Composition
 
 ```tsx
-<Menu.Trigger render={<Button variant="outline" />}>Options</Menu.Trigger>
+<Menu.Trigger render={<Button variant="outline" />}>Options</Menu.Trigger>;
 ```
 
 A custom component passed to `render` must forward all props and `ref` to its DOM node.

@@ -45,8 +45,8 @@ Keep `config` static, immutable (`as const`), and safe to import in both Server 
 ```ts
 // src/lib/config.ts
 export const config = {
-  name: "my-project",
-  description: "Project description",
+	name: "my-project",
+	description: "Project description",
 } as const;
 
 export type AppConfig = typeof config;
@@ -63,13 +63,13 @@ Follow a flat, capability-named convention. Mark server-only clients clearly so 
 import { Geist, Geist_Mono } from "next/font/google";
 
 const fontSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
+	subsets: ["latin"],
+	variable: "--font-sans",
 });
 
 const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
+	subsets: ["latin"],
+	variable: "--font-mono",
 });
 
 export { fontSans, fontMono };
@@ -97,11 +97,11 @@ import { config } from "@/lib/config";
 import { fontMono, fontSans } from "@/lib/fonts";
 
 export const metadata: Metadata = {
-  title: {
-    default: config.name,
-    template: `%s | ${config.name}`,
-  },
-  description: config.description,
+	title: {
+		default: config.name,
+		template: `%s | ${config.name}`,
+	},
+	description: config.description,
 };
 ```
 
@@ -111,12 +111,12 @@ export const metadata: Metadata = {
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("border border-line bg-surface p-4", className)}
-      {...props}
-    />
-  );
+	return (
+		<div
+			className={cn("border border-line bg-surface p-4", className)}
+			{...props}
+		/>
+	);
 }
 ```
 
@@ -126,7 +126,7 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
 import { config } from "@/lib/config";
 
 export function Footer() {
-  return <footer>{config.name}</footer>;
+	return <footer>{config.name}</footer>;
 }
 ```
 

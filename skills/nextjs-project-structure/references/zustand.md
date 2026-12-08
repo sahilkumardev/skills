@@ -24,7 +24,7 @@ pnpm add zustand
 const name = useUserStore((state) => state.name);
 
 const profile = useUserStore(
-  useShallow((state) => ({ name: state.name, role: state.role })),
+	useShallow((state) => ({ name: state.name, role: state.role })),
 );
 ```
 
@@ -39,48 +39,48 @@ Read with `get()` after `await`, and ignore superseded responses. `reset` must a
 import { create } from "zustand";
 
 interface Item {
-  id: string;
-  title: string;
+	id: string;
+	title: string;
 }
 
 interface ItemStore {
-  item: Item | null;
-  loading: boolean;
-  error: string | null;
-  requestId: number;
-  fetchItem: (id: string) => Promise<void>;
-  reset: () => void;
+	item: Item | null;
+	loading: boolean;
+	error: string | null;
+	requestId: number;
+	fetchItem: (id: string) => Promise<void>;
+	reset: () => void;
 }
 
 const initialState = { item: null, loading: false, error: null };
 
 export const useItemStore = create<ItemStore>()((set, get) => ({
-  ...initialState,
-  requestId: 0,
+	...initialState,
+	requestId: 0,
 
-  fetchItem: async (id) => {
-    const requestId = get().requestId + 1;
-    set({ loading: true, error: null, requestId });
+	fetchItem: async (id) => {
+		const requestId = get().requestId + 1;
+		set({ loading: true, error: null, requestId });
 
-    try {
-      const response = await fetch(`/api/items/${id}`);
-      if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`);
-      }
-      const item = (await response.json()) as Item;
-      if (get().requestId === requestId) {
-        set({ item, loading: false });
-      }
-    } catch (error: unknown) {
-      if (get().requestId === requestId) {
-        const message = error instanceof Error ? error.message : "Load failed";
-        set({ error: message, loading: false });
-      }
-    }
-  },
+		try {
+			const response = await fetch(`/api/items/${id}`);
+			if (!response.ok) {
+				throw new Error(`Request failed: ${response.status}`);
+			}
+			const item = (await response.json()) as Item;
+			if (get().requestId === requestId) {
+				set({ item, loading: false });
+			}
+		} catch (error: unknown) {
+			if (get().requestId === requestId) {
+				const message = error instanceof Error ? error.message : "Load failed";
+				set({ error: message, loading: false });
+			}
+		}
+	},
 
-  reset: () =>
-    set((state) => ({ ...initialState, requestId: state.requestId + 1 })),
+	reset: () =>
+		set((state) => ({ ...initialState, requestId: state.requestId + 1 })),
 }));
 ```
 
@@ -96,32 +96,32 @@ import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
 interface PreferencesStore {
-  collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
+	collapsed: boolean;
+	setCollapsed: (collapsed: boolean) => void;
 }
 
 export const usePreferencesStore = create<PreferencesStore>()(
-  devtools(
-    persist(
-      (set) => ({
-        collapsed: false,
-        setCollapsed: (collapsed) => set({ collapsed }),
-      }),
-      {
-        name: "app-preferences",
-        partialize: (state) => ({ collapsed: state.collapsed }),
-      },
-    ),
-    { enabled: env.NODE_ENV === "development" },
-  ),
+	devtools(
+		persist(
+			(set) => ({
+				collapsed: false,
+				setCollapsed: (collapsed) => set({ collapsed }),
+			}),
+			{
+				name: "app-preferences",
+				partialize: (state) => ({ collapsed: state.collapsed }),
+			},
+		),
+		{ enabled: env.NODE_ENV === "development" },
+	),
 );
 
 export function usePreferencesHydrated() {
-  return useSyncExternalStore(
-    (onChange) => usePreferencesStore.persist.onFinishHydration(onChange),
-    () => usePreferencesStore.persist.hasHydrated(),
-    () => false,
-  );
+	return useSyncExternalStore(
+		(onChange) => usePreferencesStore.persist.onFinishHydration(onChange),
+		() => usePreferencesStore.persist.hasHydrated(),
+		() => false,
+	);
 }
 ```
 
@@ -137,37 +137,37 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { createStore, useStore } from "zustand";
 
 interface CartStore {
-  ids: string[];
-  add: (id: string) => void;
+	ids: string[];
+	add: (id: string) => void;
 }
 
 function createCartStore(ids: string[]) {
-  return createStore<CartStore>()((set) => ({
-    ids,
-    add: (id) => set((state) => ({ ids: [...state.ids, id] })),
-  }));
+	return createStore<CartStore>()((set) => ({
+		ids,
+		add: (id) => set((state) => ({ ids: [...state.ids, id] })),
+	}));
 }
 
 const CartContext = createContext<ReturnType<typeof createCartStore> | null>(
-  null,
+	null,
 );
 
 export function CartStoreProvider({
-  initialIds,
-  children,
+	initialIds,
+	children,
 }: {
-  initialIds: string[];
-  children: ReactNode;
+	initialIds: string[];
+	children: ReactNode;
 }) {
-  const [store] = useState(() => createCartStore(initialIds));
-  return <CartContext value={store}>{children}</CartContext>;
+	const [store] = useState(() => createCartStore(initialIds));
+	return <CartContext value={store}>{children}</CartContext>;
 }
 
 export function useCartStore<T>(selector: (state: CartStore) => T) {
-  const store = useContext(CartContext);
-  if (!store) {
-    throw new Error("useCartStore must be used inside CartStoreProvider");
-  }
-  return useStore(store, selector);
+	const store = useContext(CartContext);
+	if (!store) {
+		throw new Error("useCartStore must be used inside CartStoreProvider");
+	}
+	return useStore(store, selector);
 }
 ```

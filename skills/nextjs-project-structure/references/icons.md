@@ -39,32 +39,32 @@ import type * as React from "react";
 export type IconType = React.ComponentProps<typeof HugeiconsIcon>["icon"];
 
 type IconProps = Omit<React.ComponentProps<typeof HugeiconsIcon>, "icon"> & {
-  icon: IconType;
+	icon: IconType;
 };
 
 export function Icon({
-  size = 18,
-  strokeWidth = 1.5,
-  absoluteStrokeWidth = true,
-  "aria-hidden": ariaHidden,
-  role,
-  ...props
+	size = 18,
+	strokeWidth = 1.5,
+	absoluteStrokeWidth = true,
+	"aria-hidden": ariaHidden,
+	role,
+	...props
 }: IconProps) {
-  const hasAccessibleName = Boolean(
-    props["aria-label"] || props["aria-labelledby"],
-  );
+	const hasAccessibleName = Boolean(
+		props["aria-label"] || props["aria-labelledby"],
+	);
 
-  return (
-    <HugeiconsIcon
-      size={size}
-      strokeWidth={strokeWidth}
-      absoluteStrokeWidth={absoluteStrokeWidth}
-      color="currentColor"
-      aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
-      role={role ?? (hasAccessibleName ? "img" : undefined)}
-      {...props}
-    />
-  );
+	return (
+		<HugeiconsIcon
+			size={size}
+			strokeWidth={strokeWidth}
+			absoluteStrokeWidth={absoluteStrokeWidth}
+			color="currentColor"
+			aria-hidden={ariaHidden ?? (hasAccessibleName ? undefined : true)}
+			role={role ?? (hasAccessibleName ? "img" : undefined)}
+			{...props}
+		/>
+	);
 }
 ```
 
@@ -86,60 +86,60 @@ import type { SimpleIcon } from "simple-icons";
 export type { SimpleIcon };
 
 type BrandIconProps = Omit<
-  React.SVGProps<SVGSVGElement>,
-  "children" | "fill" | "viewBox"
+	React.SVGProps<SVGSVGElement>,
+	"children" | "fill" | "viewBox"
 > & {
-  icon: SimpleIcon;
-  size?: number | string;
-  /** Apply the official Simple Icons brand hex instead of `currentColor`. */
-  brandColor?: boolean;
+	icon: SimpleIcon;
+	size?: number | string;
+	/** Apply the official Simple Icons brand hex instead of `currentColor`. */
+	brandColor?: boolean;
 };
 
 export function BrandIcon({
-  icon,
-  size = 18,
-  brandColor = false,
-  color,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledBy,
-  "aria-hidden": ariaHidden,
-  role,
-  ...props
+	icon,
+	size = 18,
+	brandColor = false,
+	color,
+	"aria-label": ariaLabel,
+	"aria-labelledby": ariaLabelledBy,
+	"aria-hidden": ariaHidden,
+	role,
+	...props
 }: BrandIconProps) {
-  const fillColor = color ?? (brandColor ? `#${icon.hex}` : "currentColor");
-  const hasAccessibleName = Boolean(ariaLabel || ariaLabelledBy);
+	const fillColor = color ?? (brandColor ? `#${icon.hex}` : "currentColor");
+	const hasAccessibleName = Boolean(ariaLabel || ariaLabelledBy);
 
-  if (!hasAccessibleName && ariaHidden !== false) {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill={fillColor}
-        aria-hidden="true"
-        {...props}
-      >
-        <path d={icon.path} />
-      </svg>
-    );
-  }
+	if (!hasAccessibleName && ariaHidden !== false) {
+		return (
+			<svg
+				width={size}
+				height={size}
+				viewBox="0 0 24 24"
+				fill={fillColor}
+				aria-hidden="true"
+				{...props}
+			>
+				<path d={icon.path} />
+			</svg>
+		);
+	}
 
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={fillColor}
-      role={role ?? "img"}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
-      aria-hidden={ariaHidden}
-      {...props}
-    >
-      <title>{ariaLabel ?? icon.title}</title>
-      <path d={icon.path} />
-    </svg>
-  );
+	return (
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill={fillColor}
+			role={role ?? "img"}
+			aria-label={ariaLabel}
+			aria-labelledby={ariaLabelledBy}
+			aria-hidden={ariaHidden}
+			{...props}
+		>
+			<title>{ariaLabel ?? icon.title}</title>
+			<path d={icon.path} />
+		</svg>
+	);
 }
 ```
 
@@ -153,20 +153,20 @@ import { ArrowRight01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 
 export function Actions() {
-  return (
-    <div className="flex items-center gap-2">
-      {/* Decorative icon paired with visible text (automatically aria-hidden) */}
-      <button type="button" className="inline-flex items-center gap-1.5">
-        Continue
-        <Icon icon={ArrowRight01Icon} size={16} />
-      </button>
+	return (
+		<div className="flex items-center gap-2">
+			{/* Decorative icon paired with visible text (automatically aria-hidden) */}
+			<button type="button" className="inline-flex items-center gap-1.5">
+				Continue
+				<Icon icon={ArrowRight01Icon} size={16} />
+			</button>
 
-      {/* Icon-only button: label goes on the button */}
-      <button type="button" aria-label="Search">
-        <Icon icon={Search01Icon} />
-      </button>
-    </div>
-  );
+			{/* Icon-only button: label goes on the button */}
+			<button type="button" aria-label="Search">
+				<Icon icon={Search01Icon} />
+			</button>
+		</div>
+	);
 }
 ```
 
@@ -178,22 +178,19 @@ import { siGithub, siX } from "simple-icons";
 import { BrandIcon } from "@/components/ui/brand-icon";
 
 export function SocialLinks() {
-  return (
-    <div className="flex items-center gap-3">
-      {/* Inherits parent text color */}
-      <a
-        href="https://github.com/example"
-        aria-label="GitHub"
-      >
-        <BrandIcon icon={siGithub} />
-      </a>
+	return (
+		<div className="flex items-center gap-3">
+			{/* Inherits parent text color */}
+			<a href="https://github.com/example" aria-label="GitHub">
+				<BrandIcon icon={siGithub} />
+			</a>
 
-      {/* Uses official brand hex color */}
-      <a href="https://x.com/example" aria-label="X">
-        <BrandIcon brandColor icon={siX} size={16} />
-      </a>
-    </div>
-  );
+			{/* Uses official brand hex color */}
+			<a href="https://x.com/example" aria-label="X">
+				<BrandIcon brandColor icon={siX} size={16} />
+			</a>
+		</div>
+	);
 }
 ```
 
@@ -209,33 +206,33 @@ import { BrandIcon, type SimpleIcon } from "@/components/ui/brand-icon";
 import { Icon, type IconType } from "@/components/ui/icon";
 
 interface NavItem {
-  label: string;
-  href: string;
-  icon: IconType;
+	label: string;
+	href: string;
+	icon: IconType;
 }
 
 interface SocialItem {
-  label: string;
-  href: string;
-  icon: SimpleIcon;
+	label: string;
+	href: string;
+	icon: SimpleIcon;
 }
 
 const navItems: NavItem[] = [
-  { label: "Home", href: "/", icon: Home01Icon },
-  { label: "Settings", href: "/settings", icon: Settings01Icon },
+	{ label: "Home", href: "/", icon: Home01Icon },
+	{ label: "Settings", href: "/settings", icon: Settings01Icon },
 ];
 
 const socialItems: SocialItem[] = [
-  {
-    label: "GitHub",
-    href: "[https://github.com](https://github.com)",
-    icon: siGithub,
-  },
-  {
-    label: "Discord",
-    href: "[https://discord.com](https://discord.com)",
-    icon: siDiscord,
-  },
+	{
+		label: "GitHub",
+		href: "[https://github.com](https://github.com)",
+		icon: siGithub,
+	},
+	{
+		label: "Discord",
+		href: "[https://discord.com](https://discord.com)",
+		icon: siDiscord,
+	},
 ];
 ```
 

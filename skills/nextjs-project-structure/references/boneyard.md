@@ -37,14 +37,14 @@ Match the colors to the theme tokens in `src/styles/global.css`. Hex values are 
 
 ```json
 {
-  "out": "./src/bones",
-  "breakpoints": [375, 768, 1280],
-  "wait": 800,
-  "color": "#e5e5e5",
-  "darkColor": "#2a2a2a",
-  "animate": "shimmer",
-  "shimmerColor": "#ebebeb",
-  "darkShimmerColor": "#333333"
+	"out": "./src/bones",
+	"breakpoints": [375, 768, 1280],
+	"wait": 800,
+	"color": "#e5e5e5",
+	"darkColor": "#2a2a2a",
+	"animate": "shimmer",
+	"shimmerColor": "#ebebeb",
+	"darkShimmerColor": "#333333"
 }
 ```
 
@@ -73,19 +73,19 @@ import type { ComponentProps } from "react";
 import "@/bones/registry";
 
 type BoneyardSkeletonProps = ComponentProps<typeof Skeleton> & {
-  name: string;
+	name: string;
 };
 
 export function BoneyardSkeleton(props: BoneyardSkeletonProps) {
-  return <Skeleton {...props} />;
+	return <Skeleton {...props} />;
 }
 
 type BoneyardSuspenseProps = ComponentProps<typeof BoneSuspense> & {
-  name: string;
+	name: string;
 };
 
 export function BoneyardSuspense(props: BoneyardSuspenseProps) {
-  return <BoneSuspense {...props} />;
+	return <BoneSuspense {...props} />;
 }
 ```
 
@@ -95,20 +95,20 @@ Use `fixture` when the real content needs auth or data. It renders during captur
 
 ```tsx
 <BoneyardSkeleton
-  name="profile-card"
-  loading={isLoading}
-  fixture={<ProfileCardView user={mockUser} />}
+	name="profile-card"
+	loading={isLoading}
+	fixture={<ProfileCardView user={mockUser} />}
 >
-  {user && <ProfileCardView user={user} />}
-</BoneyardSkeleton>
+	{user && <ProfileCardView user={user} />}
+</BoneyardSkeleton>;
 ```
 
 Use `BoneyardSuspense` where the content suspends:
 
 ```tsx
 <BoneyardSuspense name="recent-orders">
-  <RecentOrders />
-</BoneyardSuspense>
+	<RecentOrders />
+</BoneyardSuspense>;
 ```
 
 ## Generate Bones

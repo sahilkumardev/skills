@@ -26,32 +26,32 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 font-medium transition-colors data-disabled:pointer-events-none data-disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        primary: "bg-fg text-canvas hover:bg-fg/90",
-        outline: "border border-line bg-surface text-fg hover:bg-canvas",
-      },
-      size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-9 px-4 text-sm",
-      },
-    },
-    defaultVariants: { variant: "primary", size: "md" },
-  },
+	"inline-flex items-center justify-center gap-2 font-medium transition-colors data-disabled:pointer-events-none data-disabled:opacity-50",
+	{
+		variants: {
+			variant: {
+				primary: "bg-fg text-canvas hover:bg-fg/90",
+				outline: "border border-line bg-surface text-fg hover:bg-canvas",
+			},
+			size: {
+				sm: "h-8 px-3 text-xs",
+				md: "h-9 px-4 text-sm",
+			},
+		},
+		defaultVariants: { variant: "primary", size: "md" },
+	},
 );
 
 type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> &
-  VariantProps<typeof buttonVariants> & { className?: string };
+	VariantProps<typeof buttonVariants> & { className?: string };
 
 export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return (
-    <BaseButton
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
-  );
+	return (
+		<BaseButton
+			className={cn(buttonVariants({ variant, size }), className)}
+			{...props}
+		/>
+	);
 }
 ```
 
@@ -61,11 +61,11 @@ Keep link semantics. Style `<Link>` directly instead of rendering it through `Bu
 
 ```tsx
 <Link
-  href="/docs"
-  className={buttonVariants({ variant: "outline", size: "sm" })}
+	href="/docs"
+	className={buttonVariants({ variant: "outline", size: "sm" })}
 >
-  Read Docs
-</Link>
+	Read Docs
+</Link>;
 ```
 
 ## Max Width Wrapper
@@ -77,15 +77,15 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export function MaxWidthWrapper({
-  className,
-  ...props
+	className,
+	...props
 }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
-      {...props}
-    />
-  );
+	return (
+		<div
+			className={cn("mx-auto w-full max-w-screen-2xl px-4 sm:px-6", className)}
+			{...props}
+		/>
+	);
 }
 ```
 

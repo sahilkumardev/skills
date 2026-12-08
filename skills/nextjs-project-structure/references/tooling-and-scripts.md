@@ -29,69 +29,69 @@ Create `biome.json` in the project root (or merge into an existing `biome.json` 
 
 ```json
 {
-  "$schema": "(https://biomejs.dev/schemas/latest/schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-  "files": {
-    "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!node_modules",
-      "!.next",
-      "!dist",
-      "!build",
-      "!.claude",
-      "!.agents",
-      "!.grok",
-      "!.context",
-      "!src/generated",
-      "!src/bones"
-    ]
-  },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2
-  },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "preset": "recommended"
-    },
-    "domains": {
-      "next": "recommended",
-      "react": "recommended"
-    }
-  },
-  "assist": {
-    "enabled": true,
-    "actions": {
-      "source": {
-        "organizeImports": {
-          "level": "on",
-          "options": {
-            "groups": [
-              ":NODE:",
-              ":BLANK_LINE:",
-              ":PACKAGE:",
-              ":BLANK_LINE:",
-              ":ALIAS:",
-              ":BLANK_LINE:",
-              ":PATH:"
-            ]
-          }
-        }
-      }
-    }
-  }
+	"$schema": "(https://biomejs.dev/schemas/latest/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": true,
+		"includes": [
+			"**",
+			"!node_modules",
+			"!.next",
+			"!dist",
+			"!build",
+			"!.claude",
+			"!.agents",
+			"!.grok",
+			"!.context",
+			"!src/generated",
+			"!src/bones"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "space",
+		"indentWidth": 2
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		},
+		"domains": {
+			"next": "recommended",
+			"react": "recommended"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": {
+					"level": "on",
+					"options": {
+						"groups": [
+							":NODE:",
+							":BLANK_LINE:",
+							":PACKAGE:",
+							":BLANK_LINE:",
+							":ALIAS:",
+							":BLANK_LINE:",
+							":PATH:"
+						]
+					}
+				}
+			}
+		}
+	}
 }
 ```
 
@@ -111,14 +111,14 @@ Merge these entries into `scripts` in `package.json` without removing existing s
 
 ```json
 {
-  "scripts": {
-    "check": "biome check .",
-    "check:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit",
-    "g:docs": "repomix",
-    "script:check:all": "tsx scripts/check-all.mts",
-    "script:clean:modules": "tsx scripts/clean-modules.mts"
-  }
+	"scripts": {
+		"check": "biome check .",
+		"check:fix": "biome check --write .",
+		"typecheck": "tsc --noEmit",
+		"g:docs": "repomix",
+		"script:check:all": "tsx scripts/check-all.mts",
+		"script:clean:modules": "tsx scripts/clean-modules.mts"
+	}
 }
 ```
 
@@ -136,87 +136,87 @@ import { formatDuration, getErrorMessage } from "axis-logger/utils";
 import { spawn } from "cross-spawn";
 
 interface MaintenanceTask {
-  label: string;
-  command: string;
-  args: string[];
+	label: string;
+	command: string;
+	args: string[];
 }
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const log = createLogger({ name: "check-all" });
 
 function runCommand(command: string, args: string[]): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd: ROOT_DIR,
-      stdio: "inherit",
-    });
+	return new Promise((resolve, reject) => {
+		const child = spawn(command, args, {
+			cwd: ROOT_DIR,
+			stdio: "inherit",
+		});
 
-    child.on("error", (error) => {
-      reject(error);
-    });
+		child.on("error", (error) => {
+			reject(error);
+		});
 
-    child.on("close", (code, signal) => {
-      if (code === 0) {
-        resolve();
-        return;
-      }
+		child.on("close", (code, signal) => {
+			if (code === 0) {
+				resolve();
+				return;
+			}
 
-      const reason = signal
-        ? `terminated by signal ${signal}`
-        : `exited with code ${code ?? "unknown"}`;
-      reject(new Error(`Command "${command} ${args.join(" ")}" ${reason}`));
-    });
-  });
+			const reason = signal
+				? `terminated by signal ${signal}`
+				: `exited with code ${code ?? "unknown"}`;
+			reject(new Error(`Command "${command} ${args.join(" ")}" ${reason}`));
+		});
+	});
 }
 
 async function main(): Promise<void> {
-  const totalStart = performance.now();
-  const includeDocs = process.argv.includes("--docs");
+	const totalStart = performance.now();
+	const includeDocs = process.argv.includes("--docs");
 
-  const tasks: MaintenanceTask[] = [
-    {
-      label: "Biome format & lint",
-      command: "pnpm",
-      args: ["check:fix"],
-    },
-    {
-      label: "TypeScript typecheck",
-      command: "pnpm",
-      args: ["typecheck"],
-    },
-  ];
+	const tasks: MaintenanceTask[] = [
+		{
+			label: "Biome format & lint",
+			command: "pnpm",
+			args: ["check:fix"],
+		},
+		{
+			label: "TypeScript typecheck",
+			command: "pnpm",
+			args: ["typecheck"],
+		},
+	];
 
-  if (includeDocs) {
-    tasks.push({
-      label: "Repomix context sync",
-      command: "pnpm",
-      args: ["g:docs"],
-    });
-  }
+	if (includeDocs) {
+		tasks.push({
+			label: "Repomix context sync",
+			command: "pnpm",
+			args: ["g:docs"],
+		});
+	}
 
-  log.info({ steps: tasks.length }, "Running repository checks...");
+	log.info({ steps: tasks.length }, "Running repository checks...");
 
-  for (const task of tasks) {
-    const stepStart = performance.now();
-    log.info(`Starting: ${task.label}`);
+	for (const task of tasks) {
+		const stepStart = performance.now();
+		log.info(`Starting: ${task.label}`);
 
-    await runCommand(task.command, task.args);
+		await runCommand(task.command, task.args);
 
-    log.info(
-      { duration: formatDuration(performance.now() - stepStart) },
-      `Passed: ${task.label}`,
-    );
-  }
+		log.info(
+			{ duration: formatDuration(performance.now() - stepStart) },
+			`Passed: ${task.label}`,
+		);
+	}
 
-  log.info(
-    { duration: formatDuration(performance.now() - totalStart) },
-    "All repository checks passed",
-  );
+	log.info(
+		{ duration: formatDuration(performance.now() - totalStart) },
+		"All repository checks passed",
+	);
 }
 
 main().catch((error: unknown) => {
-  log.error({ err: error }, `Check failed: ${getErrorMessage(error)}`);
-  process.exitCode = 1;
+	log.error({ err: error }, `Check failed: ${getErrorMessage(error)}`);
+	process.exitCode = 1;
 });
 ```
 
@@ -232,9 +232,9 @@ import process from "node:process";
 
 import { createLogger } from "axis-logger";
 import {
-  formatDuration,
-  getErrorMessage,
-  hasErrorCode,
+	formatDuration,
+	getErrorMessage,
+	hasErrorCode,
 } from "axis-logger/utils";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
@@ -245,130 +245,130 @@ const ARTIFACT_DIRS = new Set([".turbo", "dist", ".next", "out", "coverage"]);
 const log = createLogger({ name: "clean" });
 
 function toRelativePosix(targetPath: string): string {
-  return path.relative(ROOT_DIR, targetPath).replaceAll("\\", "/");
+	return path.relative(ROOT_DIR, targetPath).replaceAll("\\", "/");
 }
 
 async function collectTargets(
-  dir: string,
-  includeModules: boolean,
-  targets: string[],
+	dir: string,
+	includeModules: boolean,
+	targets: string[],
 ): Promise<void> {
-  const entries = await readdir(dir, { withFileTypes: true });
+	const entries = await readdir(dir, { withFileTypes: true });
 
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
+	for (const entry of entries) {
+		const fullPath = path.join(dir, entry.name);
 
-    if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name)) {
-        continue;
-      }
+		if (entry.isDirectory()) {
+			if (SKIP_DIRS.has(entry.name)) {
+				continue;
+			}
 
-      if (
-        ARTIFACT_DIRS.has(entry.name) ||
-        (includeModules && entry.name === MODULE_DIR)
-      ) {
-        targets.push(fullPath);
-        continue;
-      }
+			if (
+				ARTIFACT_DIRS.has(entry.name) ||
+				(includeModules && entry.name === MODULE_DIR)
+			) {
+				targets.push(fullPath);
+				continue;
+			}
 
-      if (entry.name === MODULE_DIR) {
-        continue;
-      }
+			if (entry.name === MODULE_DIR) {
+				continue;
+			}
 
-      await collectTargets(fullPath, includeModules, targets);
-      continue;
-    }
+			await collectTargets(fullPath, includeModules, targets);
+			continue;
+		}
 
-    if (entry.isFile() && entry.name.endsWith(".tsbuildinfo")) {
-      targets.push(fullPath);
-    }
-  }
+		if (entry.isFile() && entry.name.endsWith(".tsbuildinfo")) {
+			targets.push(fullPath);
+		}
+	}
 }
 
 async function main(): Promise<void> {
-  const start = performance.now();
-  const dryRun = process.argv.includes("--dry-run");
-  const keepModules = process.argv.includes("--keep-modules");
-  const includeModules = !keepModules;
+	const start = performance.now();
+	const dryRun = process.argv.includes("--dry-run");
+	const keepModules = process.argv.includes("--keep-modules");
+	const includeModules = !keepModules;
 
-  const targets: string[] = [];
-  await collectTargets(ROOT_DIR, includeModules, targets);
+	const targets: string[] = [];
+	await collectTargets(ROOT_DIR, includeModules, targets);
 
-  if (targets.length === 0) {
-    log.info("Workspace is already clean");
-    return;
-  }
+	if (targets.length === 0) {
+		log.info("Workspace is already clean");
+		return;
+	}
 
-  // Delete deeper workspace folders first and root node_modules last.
-  const rootNodeModules = path.join(ROOT_DIR, MODULE_DIR);
-  targets.sort((a, b) => {
-    if (a === rootNodeModules) {
-      return 1;
-    }
-    if (b === rootNodeModules) {
-      return -1;
-    }
-    return b.length - a.length;
-  });
+	// Delete deeper workspace folders first and root node_modules last.
+	const rootNodeModules = path.join(ROOT_DIR, MODULE_DIR);
+	targets.sort((a, b) => {
+		if (a === rootNodeModules) {
+			return 1;
+		}
+		if (b === rootNodeModules) {
+			return -1;
+		}
+		return b.length - a.length;
+	});
 
-  if (dryRun) {
-    log.info({ count: targets.length }, "Dry run — paths matched for removal:");
-    for (const target of targets) {
-      log.info(`  - ${toRelativePosix(target)}`);
-    }
-    return;
-  }
+	if (dryRun) {
+		log.info({ count: targets.length }, "Dry run — paths matched for removal:");
+		for (const target of targets) {
+			log.info(`  - ${toRelativePosix(target)}`);
+		}
+		return;
+	}
 
-  log.info({ count: targets.length }, "Cleaning workspace artifacts...");
+	log.info({ count: targets.length }, "Cleaning workspace artifacts...");
 
-  let removed = 0;
-  let failed = 0;
+	let removed = 0;
+	let failed = 0;
 
-  for (const target of targets) {
-    const relative = toRelativePosix(target);
+	for (const target of targets) {
+		const relative = toRelativePosix(target);
 
-    try {
-      await rm(target, {
-        recursive: true,
-        force: true,
-        maxRetries: 5,
-        retryDelay: 200,
-      });
-      removed += 1;
-      log.info(`Removed ${relative}`);
-    } catch (error: unknown) {
-      failed += 1;
-      const locked =
-        hasErrorCode(error, "EBUSY") || hasErrorCode(error, "EPERM");
-      const hint = locked
-        ? " (file locked — close active terminals/IDEs and retry)"
-        : "";
-      log.warn(
-        { target: relative },
-        `Skipped ${relative}: ${getErrorMessage(error)}${hint}`,
-      );
-    }
-  }
+		try {
+			await rm(target, {
+				recursive: true,
+				force: true,
+				maxRetries: 5,
+				retryDelay: 200,
+			});
+			removed += 1;
+			log.info(`Removed ${relative}`);
+		} catch (error: unknown) {
+			failed += 1;
+			const locked =
+				hasErrorCode(error, "EBUSY") || hasErrorCode(error, "EPERM");
+			const hint = locked
+				? " (file locked — close active terminals/IDEs and retry)"
+				: "";
+			log.warn(
+				{ target: relative },
+				`Skipped ${relative}: ${getErrorMessage(error)}${hint}`,
+			);
+		}
+	}
 
-  log.info(
-    {
-      removed,
-      failed,
-      duration: formatDuration(performance.now() - start),
-    },
-    failed === 0
-      ? "Workspace clean complete"
-      : "Workspace clean finished with warnings",
-  );
+	log.info(
+		{
+			removed,
+			failed,
+			duration: formatDuration(performance.now() - start),
+		},
+		failed === 0
+			? "Workspace clean complete"
+			: "Workspace clean finished with warnings",
+	);
 
-  if (failed > 0) {
-    process.exitCode = 1;
-  }
+	if (failed > 0) {
+		process.exitCode = 1;
+	}
 }
 
 main().catch((error: unknown) => {
-  log.error({ err: error }, `Clean failed: ${getErrorMessage(error)}`);
-  process.exitCode = 1;
+	log.error({ err: error }, `Clean failed: ${getErrorMessage(error)}`);
+	process.exitCode = 1;
 });
 ```
 
@@ -378,36 +378,36 @@ Create `repomix.config.json` in the project root (or merge into an existing one)
 
 ```json
 {
-  "$schema": "https://repomix.com/schemas/latest/schema.json",
-  "output": {
-    "filePath": ".context/<project-name>.md",
-    "style": "markdown",
-    "filePathStyle": "target-relative",
-    "fileSummary": true,
-    "directoryStructure": true,
-    "files": true,
-    "removeComments": false,
-    "showLineNumbers": true
-  },
-  "ignore": {
-    "useGitignore": true,
-    "useDefaultPatterns": true,
-    "customPatterns": [
-      ".agents/**",
-      ".claude/**",
-      ".context/**",
-      "dump/**",
-      "docs/**",
-      "todo.md",
-      "skills-lock.json"
-    ]
-  },
-  "security": {
-    "enableSecurityCheck": true
-  },
-  "tokenCount": {
-    "encoding": "o200k_base"
-  }
+	"$schema": "https://repomix.com/schemas/latest/schema.json",
+	"output": {
+		"filePath": ".context/<project-name>.md",
+		"style": "markdown",
+		"filePathStyle": "target-relative",
+		"fileSummary": true,
+		"directoryStructure": true,
+		"files": true,
+		"removeComments": false,
+		"showLineNumbers": true
+	},
+	"ignore": {
+		"useGitignore": true,
+		"useDefaultPatterns": true,
+		"customPatterns": [
+			".agents/**",
+			".claude/**",
+			".context/**",
+			"dump/**",
+			"docs/**",
+			"todo.md",
+			"skills-lock.json"
+		]
+	},
+	"security": {
+		"enableSecurityCheck": true
+	},
+	"tokenCount": {
+		"encoding": "o200k_base"
+	}
 }
 ```
 
@@ -426,7 +426,7 @@ Create or merge into `.vscode/extensions.json` and `.vscode/settings.json`:
 
 ```json
 {
-  "recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss"]
+	"recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss"]
 }
 ```
 
@@ -434,12 +434,12 @@ Create or merge into `.vscode/extensions.json` and `.vscode/settings.json`:
 
 ```json
 {
-  "editor.defaultFormatter": "biomejs.biome",
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.biome": "explicit",
-    "source.organizeImports.biome": "explicit"
-  }
+	"editor.defaultFormatter": "biomejs.biome",
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.biome": "explicit",
+		"source.organizeImports.biome": "explicit"
+	}
 }
 ```
 

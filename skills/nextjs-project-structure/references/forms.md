@@ -23,7 +23,7 @@ pnpm add @tanstack/react-form zod @base-ui/react
 import { z } from "zod";
 
 export const contactSchema = z.object({
-  email: z.email("Enter a valid email"),
+	email: z.email("Enter a valid email"),
 });
 
 export type ContactValues = z.infer<typeof contactSchema>;
@@ -39,13 +39,13 @@ import { createContact } from "../queries/create-contact";
 import { contactSchema } from "../schemas/contact-schema";
 
 export async function sendContact(input: unknown) {
-  const parsed = contactSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false as const, message: "Check the form and try again." };
-  }
+	const parsed = contactSchema.safeParse(input);
+	if (!parsed.success) {
+		return { ok: false as const, message: "Check the form and try again." };
+	}
 
-  await createContact(parsed.data);
-  return { ok: true as const };
+	await createContact(parsed.data);
+	return { ok: true as const };
 }
 ```
 
@@ -65,62 +65,62 @@ import { type ContactValues, contactSchema } from "../schemas/contact-schema";
 const defaultValues: ContactValues = { email: "" };
 
 export function ContactForm() {
-  const [serverError, setServerError] = useState<string | null>(null);
-  const form = useForm({
-    defaultValues,
-    validationLogic: revalidateLogic(),
-    validators: { onDynamic: contactSchema },
-    onSubmit: async ({ value }) => {
-      setServerError(null);
-      try {
-        const result = await sendContact(value);
-        if (!result.ok) {
-          setServerError(result.message);
-          return;
-        }
-        form.reset();
-      } catch {
-        setServerError("Something went wrong. Try again.");
-      }
-    },
-  });
+	const [serverError, setServerError] = useState<string | null>(null);
+	const form = useForm({
+		defaultValues,
+		validationLogic: revalidateLogic(),
+		validators: { onDynamic: contactSchema },
+		onSubmit: async ({ value }) => {
+			setServerError(null);
+			try {
+				const result = await sendContact(value);
+				if (!result.ok) {
+					setServerError(result.message);
+					return;
+				}
+				form.reset();
+			} catch {
+				setServerError("Something went wrong. Try again.");
+			}
+		},
+	});
 
-  return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        form.handleSubmit();
-      }}
-    >
-      <form.Field name="email">
-        {(field) => (
-          <Field.Root name={field.name} invalid={!field.state.meta.isValid}>
-            <Field.Label>Email</Field.Label>
-            <Field.Control
-              type="email"
-              value={field.state.value}
-              onValueChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-            <Field.Error match={!field.state.meta.isValid}>
-              {field.state.meta.errors[0]?.message}
-            </Field.Error>
-          </Field.Root>
-        )}
-      </form.Field>
+	return (
+		<form
+			noValidate
+			onSubmit={(event) => {
+				event.preventDefault();
+				form.handleSubmit();
+			}}
+		>
+			<form.Field name="email">
+				{(field) => (
+					<Field.Root name={field.name} invalid={!field.state.meta.isValid}>
+						<Field.Label>Email</Field.Label>
+						<Field.Control
+							type="email"
+							value={field.state.value}
+							onValueChange={field.handleChange}
+							onBlur={field.handleBlur}
+						/>
+						<Field.Error match={!field.state.meta.isValid}>
+							{field.state.meta.errors[0]?.message}
+						</Field.Error>
+					</Field.Root>
+				)}
+			</form.Field>
 
-      {serverError && <p role="alert">{serverError}</p>}
+			{serverError && <p role="alert">{serverError}</p>}
 
-      <form.Subscribe selector={(state) => state.isSubmitting}>
-        {(isSubmitting) => (
-          <button type="submit" disabled={isSubmitting}>
-            Send
-          </button>
-        )}
-      </form.Subscribe>
-    </form>
-  );
+			<form.Subscribe selector={(state) => state.isSubmitting}>
+				{(isSubmitting) => (
+					<button type="submit" disabled={isSubmitting}>
+						Send
+					</button>
+				)}
+			</form.Subscribe>
+		</form>
+	);
 }
 ```
 
