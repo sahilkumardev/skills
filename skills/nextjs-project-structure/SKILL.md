@@ -66,6 +66,7 @@ All paths are inside `references/`. If no row matches the task, follow the Core 
 | Add shared client state (Zustand)                               | `zustand.md`             | `zustand` is in `package.json`                     |
 | Name things or decide whether to comment                        | `naming-and-comments.md` | Always applies; read it before writing code        |
 | Add a variant component or a layout wrapper                     | `cva-and-layout.md`      | `src/components/ui/button.tsx` exists              |
+| Set up theme tokens, dark mode, or Tailwind styling rules       | `styling.md`             | `src/styles/global.css` has an `@theme` block      |
 
 ### Conventions
 
