@@ -1,48 +1,60 @@
 ---
 name: nextjs-project-structure
-description: "Project structure and standard stack for Next.js App Router apps: folder layout, feature modules, kebab-case naming, env validation, Tailwind v4 tokens, Base UI, icons, CVA, TanStack Form, Zustand, Boneyard skeletons, Biome, and maintenance scripts. Use whenever setting up a Next.js project, adding or moving a route, feature, component, form, store, style, or loading state, or deciding where a file belongs. Do not use for non-Next.js or backend-only projects."
+description: "Folder structure and stack setup for Next.js projects. Use when starting a Next.js app, adding a feature, page, route handler, or tool to one, or deciding where a file should live."
 ---
 
 # Next.js Project Structure & Stack
 
 ## Workflow
 
-1. Check `package.json` and the existing folders.
-2. Read every reference below that matches the task, before writing code.
-3. Make the change.
-4. Run `pnpm script:check:all` (it also rewrites files with Biome). If the script is missing, run the project's own lint and typecheck.
+1. **Inspect.** Read `package.json` and the existing folders. Note the structure in use and what is already set up.
+2. **Pick the structure.** Before creating anything, ask the user which one they want:
+   - `Feature-based`
+   - `Simple / type-based`
+   - `Hybrid`
 
-## Reference Routing
+   Don't ask again once it is chosen. If the project already follows one clearly, say which and confirm it.
 
-All paths are inside `references/`.
+3. **Pick the setup.** Ask what they want to set up, offering only options from Reference Routing that are **not already applied**. If the request already names the task, skip this question.
+4. **Read.** Read every reference that matches the task before writing code.
+5. **Change.** Make only the requested change.
+6. **Verify.** Run `pnpm script:check:lint` (it rewrites files with Biome). If the script is missing, run the project's own lint and typecheck.
 
-| Task                                                            | Read                     |
-| :-------------------------------------------------------------- | :----------------------- |
-| Creating, moving or placing files and folders                   | `project-structure.md`   |
-| Writing or editing any code                                     | `code-style.md`          |
-| `src/lib/`, `cn`, app config, fonts, server clients             | `lib-and-config.md`      |
-| Environment variables                                           | `env-setup.md`           |
-| Styling, Tailwind classes, theme tokens, dark mode              | `styling-and-tokens.md`  |
-| Variants, buttons, page width                                   | `cva-and-layout.md`      |
-| Dialogs, menus, selects and other primitives                    | `base-ui.md`             |
-| Interface or brand icons                                        | `icons.md`               |
-| Forms and validation                                            | `forms.md`               |
-| Shared client state                                             | `zustand.md`             |
-| Loading states, only if `boneyard-js` is installed or requested | `boneyard.md`            |
-| Project setup, Biome, scripts, editor settings, Repomix         | `tooling-and-scripts.md` |
+When the user asks to set up something else later, repeat from step 3. Check the project again, so finished options stay off the list.
+
+## Structures
+
+| Structure           | Where code goes                                                                                            |
+| :------------------ | :--------------------------------------------------------------------------------------------------------- |
+| Feature-based       | `src/features/<feature>/`. Move code to a shared folder when a second feature imports it.                  |
+| Simple / type-based | Grouped by kind: `src/components/`, `src/hooks/`, `src/lib/`. No `features/` folder.                       |
+| Hybrid              | Type-based by default. Create `src/features/<feature>/` once a domain needs its own components plus logic. |
 
 ## Core Rules
 
-- Pages live in `src/app/(pages)/`; route handlers in `src/app/api/`. Keep route files thin.
-- Feature code lives in `src/features/<feature>/`. Move it to a shared folder when a second feature imports it.
-- Files and folders use kebab-case.
+These apply to every structure.
+
+- Pages live in `src/app/(pages)/` and route handlers in `src/app/api/`. Keep route files thin.
+- Use kebab-case for files and folders.
 - Import `cn` from `@/lib/utils` and `env` from `@env`.
 - Use `pnpm`.
-- Use clear names; comment only to explain why.
-- Create files, folders and dependencies only when needed.
+- Use clear names. Comment only to explain why.
+- Create files, folders, and dependencies only when needed.
 
 ## Existing Projects
 
 - Follow these rules for new code.
 - **NEVER** migrate libraries, rename or move existing files, or overwrite config unless the user asks.
 - If the project conflicts with this skill, say so and ask which to follow.
+
+## Reference Routing
+
+All paths are inside `references/`. If no row matches the task, follow the Core Rules and don't guess a reference file.
+
+| Task | Read | Already applied when |
+| :--- | :--- | :------------------- |
+
+<!--
+Add one row per new reference, for example:
+| Set up Biome | `biome.md` | `biome.json` exists |
+-->
