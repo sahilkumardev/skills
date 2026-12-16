@@ -64,9 +64,10 @@ All paths are inside `references/`. If no row matches the task, follow the Core 
 
 Read these when the task involves them. Don't offer them as setup options.
 
-| Task                      | Read       |
-| :------------------------ | :--------- |
-| Write or improve comments | `jsdoc.md` |
+| Task                      | Read         |
+| :------------------------ | :----------- |
+| Write or improve comments | `jsdoc.md`   |
+| Choose or add a library   | `library.md` |
 
 <!--
 New reference: add one row to Setup (something installed or created once)
