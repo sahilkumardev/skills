@@ -36,7 +36,7 @@ The content is organized as follows:
 - Files are sorted by Git change count (files with more changes are at the bottom)
 
 # Directory Structure
-````
+`````
 skills/
   nextjs-project-structure/
     assets/
@@ -53,13 +53,14 @@ skills/
       boneyard.md
       cva-and-layout.md
       env.md
-      folder-strucutre.md
+      folder-structure.md
       forms.md
       icons.md
       jsdoc.md
       lib.md
       library.md
       naming-and-comments.md
+      setup.md
       styling.md
       tooling.md
       zustand.md
@@ -69,12 +70,128 @@ biome.json
 package.json
 README.md
 repomix.config.json
-````
+`````
 
 # Files
 
+## File: skills/nextjs-project-structure/references/setup.md
+`````markdown
+  1: # Starter Cleanup (home page, public assets, README)
+  2: 
+  3: Run this once on a fresh `create-next-app` project, before adding features. Skip it if the starter files are already gone.
+  4: 
+  5: ## Rules
+  6: 
+  7: - **ALWAYS** put the home page at `src/app/(pages)/page.tsx` and delete the default `src/app/page.tsx`. Both map to `/` and conflict.
+  8: - **ALWAYS** wrap every page in `MaxWidthWrapper` once, in `src/app/(pages)/layout.tsx`. Pages don't add their own.
+  9: - **ALWAYS** delete the default `public/` icons and anything that imports them.
+ 10: - **ALWAYS** replace the default README with the template below.
+ 11: - **NEVER** delete `src/app/favicon.ico` or `src/app/layout.tsx`.
+ 12: - **NEVER** add example content, demo components or lorem ipsum to the starter page.
+ 13: 
+ 14: ## 1. Pages Layout and Home Page
+ 15: 
+ 16: Both files use `MaxWidthWrapper` (see `cva-and-layout.md`) and the semantic tokens (see `styling.md`). If those aren't set up yet, set them up first.
+ 17: 
+ 18: The layout gives every page the same width and side padding:
+ 19: 
+ 20: ```tsx
+ 21: // src/app/(pages)/layout.tsx
+ 22: import type { ReactNode } from "react";
+ 23: 
+ 24: import { MaxWidthWrapper } from "@/components/max-width-wrapper";
+ 25: 
+ 26: export default function PagesLayout({ children }: LayoutProps<"/">) {
+ 27:   return <MaxWidthWrapper>{children}</MaxWidthWrapper>;
+ 28: }
+ 29: ```
+ 30: 
+ 31: The home page doesn't add a wrapper of its own:
+ 32: 
+ 33: ```tsx
+ 34: // src/app/(pages)/page.tsx
+ 35: export default function HomePage() {
+ 36:   return (
+ 37:     <main className="flex min-h-dvh flex-col justify-center items-center">
+ 38:       <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+ 39:         Project name
+ 40:       </h1>
+ 41:       <p className="mt-4 max-w-prose text-fg-muted">
+ 42:         One line about what this project does.
+ 43:       </p>
+ 44:     </main>
+ 45:   );
+ 46: }
+ 47: ```
+ 48: 
+ 49: Then delete the default page:
+ 50: 
+ 51: ```bash
+ 52: rm src/app/page.tsx
+ 53: ```
+ 54: 
+ 55: A page that needs a full-width background or border can't sit inside this layout. Ask the user before moving it out of `(pages)/` or removing the wrapper from the layout.
+ 56: 
+ 57: ## 2. Default Public Icons
+ 58: 
+ 59: Delete the starter icons. Check that nothing still imports them first:
+ 60: 
+ 61: ```bash
+ 62: grep -rnE "(file|globe|next|vercel|window)\.svg" src
+ 63: ```
+ 64: 
+ 65: Fix any match, then delete:
+ 66: 
+ 67: ```bash
+ 68: rm -f public/file.svg public/globe.svg public/next.svg public/vercel.svg public/window.svg
+ 69: ```
+ 70: 
+ 71: Keep any file in `public/` that the project added itself (logos, images, `robots.txt`). Don't create an empty `public/` placeholder. If the folder is empty, Git won't track it, and that is fine.
+ 72: 
+ 73: ## 3. README
+ 74: 
+ 75: Replace the default `create-next-app` README with this, then fill in the placeholders:
+ 76: 
+ 77: ````md
+ 78: # Project name
+ 79: 
+ 80: One line about what this project does.
+ 81: 
+ 82: ## Getting Started
+ 83: 
+ 84: ```bash
+ 85: pnpm install
+ 86: pnpm dev
+ 87: ```
+ 88: 
+ 89: Open [http://localhost:3000](http://localhost:3000).
+ 90: 
+ 91: ## Scripts
+ 92: 
+ 93: | Command                  | What it does                        |
+ 94: | :----------------------- | :---------------------------------- |
+ 95: | `pnpm dev`               | Start the dev server                |
+ 96: | `pnpm build`             | Build for production                |
+ 97: | `pnpm start`             | Run the production build            |
+ 98: | `pnpm script:check:lint` | Lint, format and typecheck the code |
+ 99: 
+100: ## Environment
+101: 
+102: Copy `.env.example` to `.env` and fill in the values.
+103: ````
+104: 
+105: Remove the Environment section if the project has no env variables yet. Add a section to the README only when it holds information a new developer needs.
+106: 
+107: ## 4. Verify
+108: 
+109: 1. `pnpm script:check:lint` passes. If the script is missing, run the project's own lint and typecheck.
+110: 2. `pnpm dev` shows the starter page at `/` with no 404 or duplicate-route error.
+111: 3. `public/` has none of the five default icons.
+112: 4. `README.md` has no "Learn Next.js" or "Deploy on Vercel" text.
+`````
+
 ## File: skills/nextjs-project-structure/assets/scripts/check-lint.mts
-````typescript
+`````typescript
  1: import path from "node:path";
  2: import process from "node:process";
  3: 
@@ -165,10 +282,10 @@ repomix.config.json
 88:   log.error({ err: error }, `Check failed: ${getErrorMessage(error)}`);
 89:   process.exitCode = 1;
 90: });
-````
+`````
 
 ## File: skills/nextjs-project-structure/assets/scripts/clean-modules.mts
-````typescript
+`````typescript
   1: import { readdir, rm } from "node:fs/promises";
   2: import path from "node:path";
   3: import process from "node:process";
@@ -300,17 +417,17 @@ repomix.config.json
 129:   log.error({ err: error }, `Clean failed: ${getErrorMessage(error)}`);
 130:   process.exitCode = 1;
 131: });
-````
+`````
 
 ## File: skills/nextjs-project-structure/assets/vscode/extensions.json
-````json
+`````json
 1: {
 2:   "recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss"]
 3: }
-````
+`````
 
 ## File: skills/nextjs-project-structure/assets/vscode/settings.json
-````json
+`````json
 1: {
 2:   "editor.defaultFormatter": "biomejs.biome",
 3:   "editor.formatOnSave": true,
@@ -319,10 +436,10 @@ repomix.config.json
 6:     "source.organizeImports.biome": "explicit"
 7:   }
 8: }
-````
+`````
 
 ## File: skills/nextjs-project-structure/assets/biome.json
-````json
+`````json
  1: {
  2:   "$schema": "https://biomejs.dev/schemas/latest/schema.json",
  3:   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
@@ -370,10 +487,10 @@ repomix.config.json
 45:     }
 46:   }
 47: }
-````
+`````
 
 ## File: skills/nextjs-project-structure/assets/repomix.config.json
-````json
+`````json
  1: {
  2:   "$schema": "https://repomix.com/schemas/latest/schema.json",
  3:   "output": {
@@ -402,10 +519,130 @@ repomix.config.json
 26:   "security": { "enableSecurityCheck": true },
 27:   "tokenCount": { "encoding": "o200k_base" }
 28: }
-````
+`````
+
+## File: skills/nextjs-project-structure/references/folder-structure.md
+`````markdown
+  1: # Folder Structure
+  2: 
+  3: Ask the user to pick one before creating anything: `Feature-based`, `Simple / type-based`, or `Hybrid`.
+  4: Create a folder only when it gets its first file. The trees show where things go, not what to scaffold.
+  5: 
+  6: ## Common to all three
+  7: 
+  8: ```text
+  9: .
+ 10: ├── env.ts                  # env variables, imported as `@env`
+ 11: ├── next.config.ts          # imports ./env so it is checked at build
+ 12: ├── public/
+ 13: └── src/
+ 14:     └── app/
+ 15:         ├── layout.tsx
+ 16:         ├── error.tsx
+ 17:         ├── not-found.tsx
+ 18:         ├── globals.css
+ 19:         ├── (pages)/        # every page
+ 20:         │   ├── layout.tsx  # for pages only and add that code which only applies to pages
+ 21:         │   ├── page.tsx    # "/"
+ 22:         │   └── <route>/page.tsx
+ 23:         └── api/
+ 24:             └── <route>/route.ts
+ 25: ```
+ 26: 
+ 27: `tsconfig.json` paths: `"@/*": ["./src/*"]` and `"@env": ["./env.ts"]`.
+ 28: 
+ 29: ## Feature-based
+ 30: 
+ 31: Best for apps with several separate domains (auth, billing, dashboard).
+ 32: 
+ 33: ```text
+ 34: src/
+ 35: ├── app/
+ 36: ├── features/
+ 37: │   └── <feature>/
+ 38: │       ├── components/     # small pieces of this feature
+ 39: │       ├── hooks/
+ 40: │       ├── actions/        # server actions
+ 41: │       ├── schemas/        # Zod schemas
+ 42: │       └── types.ts
+ 43: ├── components/             # shared only
+ 44: │   └── ui/
+ 45: ├── hooks/                  # shared only
+ 46: └── lib/                    # <file-name>.ts
+ 47: ```
+ 48: 
+ 49: - Code used by one feature stays inside that feature.
+ 50: - When a second feature needs it, move it to the shared folder. Features don't import from each other.
+ 51: 
+ 52: ## Simple / type-based
+ 53: 
+ 54: Best for small sites, landing pages, and apps with one domain.
+ 55: 
+ 56: ```text
+ 57: src/
+ 58: ├── app/
+ 59: ├── components/
+ 60: │   ├── ui/
+ 61: │   └── <page-or-section>/  # group once a page has several pieces
+ 62: ├── hooks/
+ 63: ├── actions/
+ 64: ├── schemas/
+ 65: ├── types/
+ 66: └── lib/
+ 67: ```
+ 68: 
+ 69: - Group files by what they are. There is no `features/` folder.
+ 70: 
+ 71: ## Hybrid
+ 72: 
+ 73: Best for apps that start small and have one or two large domains.
+ 74: 
+ 75: ```text
+ 76: src/
+ 77: ├── app/
+ 78: ├── features/
+ 79: │   └── <large-feature>/    # same inside as Feature-based
+ 80: ├── components/
+ 81: ├── hooks/
+ 82: ├── actions/
+ 83: ├── schemas/
+ 84: ├── types/
+ 85: └── lib/
+ 86: ```
+ 87: 
+ 88: - Start in the type folders.
+ 89: - Move a domain into `features/<feature>/` once it has its own components plus hooks, actions, or schemas.
+ 90: 
+ 91: ## Where does a new file go?
+ 92: 
+ 93: | File          | Feature-based (one feature) | Simple / type-based | Hybrid                                    |
+ 94: | :------------ | :-------------------------- | :------------------ | :---------------------------------------- |
+ 95: | Component     | `features/<f>/components/`  | `components/`       | Feature if it has one, else `components/` |
+ 96: | Hook          | `features/<f>/hooks/`       | `hooks/`            | Feature if it has one, else `hooks/`      |
+ 97: | Server action | `features/<f>/actions/`     | `actions/`          | Feature if it has one, else `actions/`    |
+ 98: | Zod schema    | `features/<f>/schemas/`     | `schemas/`          | Feature if it has one, else `schemas/`    |
+ 99: | Library setup | `lib/`                      | `lib/`              | `lib/`                                    |
+100: 
+101: All paths in this table are inside `src/`.
+102: 
+103: ## Naming
+104: 
+105: - Files and folders: kebab-case (`login-form.tsx`).
+106: - Hooks: `use-<name>.ts`.
+107: 
+108: ## Existing projects
+109: 
+110: Identify the current structure and follow it:
+111: 
+112: - No `features/` folder: Simple / type-based.
+113: - `features/` holds domain code and the top-level folders hold only shared code: Feature-based.
+114: - `features/` exists and top-level folders also hold single-domain code: Hybrid.
+115: 
+116: Don't move existing files unless the user asks. If it is unclear, ask.
+`````
 
 ## File: skills/nextjs-project-structure/references/env.md
-````markdown
+`````markdown
   1: # Environment Variables (`env.ts`)
   2: 
   3: Type-safe, validated env variables with `@t3-oss/env-nextjs` and `zod`.
@@ -575,130 +812,10 @@ repomix.config.json
 167: - Skipping validation also skips `.default()` values and transforms.
 168: - Don't use `Boolean(process.env.SKIP_ENV_VALIDATION)`: the string `"false"` is truthy.
 169: - `z.url()` is Zod 4. On Zod 3, use `z.string().url()`.
-````
-
-## File: skills/nextjs-project-structure/references/folder-strucutre.md
-````markdown
-  1: # Folder Structure
-  2: 
-  3: Ask the user to pick one before creating anything: `Feature-based`, `Simple / type-based`, or `Hybrid`.
-  4: Create a folder only when it gets its first file. The trees show where things go, not what to scaffold.
-  5: 
-  6: ## Common to all three
-  7: 
-  8: ```text
-  9: .
- 10: ├── env.ts                  # env variables, imported as `@env`
- 11: ├── next.config.ts          # imports ./env so it is checked at build
- 12: ├── public/
- 13: └── src/
- 14:     └── app/
- 15:         ├── layout.tsx
- 16:         ├── error.tsx
- 17:         ├── not-found.tsx
- 18:         ├── globals.css
- 19:         ├── (pages)/        # every page
- 20:         │   ├── layout.tsx  # for pages only and add that code which only applies to pages
- 21:         │   ├── page.tsx    # "/"
- 22:         │   └── <route>/page.tsx
- 23:         └── api/
- 24:             └── <route>/route.ts
- 25: ```
- 26: 
- 27: `tsconfig.json` paths: `"@/*": ["./src/*"]` and `"@env": ["./env.ts"]`.
- 28: 
- 29: ## Feature-based
- 30: 
- 31: Best for apps with several separate domains (auth, billing, dashboard).
- 32: 
- 33: ```text
- 34: src/
- 35: ├── app/
- 36: ├── features/
- 37: │   └── <feature>/
- 38: │       ├── components/     # small pieces of this feature
- 39: │       ├── hooks/
- 40: │       ├── actions/        # server actions
- 41: │       ├── schemas/        # Zod schemas
- 42: │       └── types.ts
- 43: ├── components/             # shared only
- 44: │   └── ui/
- 45: ├── hooks/                  # shared only
- 46: └── lib/                    # <file-name>.ts
- 47: ```
- 48: 
- 49: - Code used by one feature stays inside that feature.
- 50: - When a second feature needs it, move it to the shared folder. Features don't import from each other.
- 51: 
- 52: ## Simple / type-based
- 53: 
- 54: Best for small sites, landing pages, and apps with one domain.
- 55: 
- 56: ```text
- 57: src/
- 58: ├── app/
- 59: ├── components/
- 60: │   ├── ui/
- 61: │   └── <page-or-section>/  # group once a page has several pieces
- 62: ├── hooks/
- 63: ├── actions/
- 64: ├── schemas/
- 65: ├── types/
- 66: └── lib/
- 67: ```
- 68: 
- 69: - Group files by what they are. There is no `features/` folder.
- 70: 
- 71: ## Hybrid
- 72: 
- 73: Best for apps that start small and have one or two large domains.
- 74: 
- 75: ```text
- 76: src/
- 77: ├── app/
- 78: ├── features/
- 79: │   └── <large-feature>/    # same inside as Feature-based
- 80: ├── components/
- 81: ├── hooks/
- 82: ├── actions/
- 83: ├── schemas/
- 84: ├── types/
- 85: └── lib/
- 86: ```
- 87: 
- 88: - Start in the type folders.
- 89: - Move a domain into `features/<feature>/` once it has its own components plus hooks, actions, or schemas.
- 90: 
- 91: ## Where does a new file go?
- 92: 
- 93: | File          | Feature-based (one feature) | Simple / type-based | Hybrid                                    |
- 94: | :------------ | :-------------------------- | :------------------ | :---------------------------------------- |
- 95: | Component     | `features/<f>/components/`  | `components/`       | Feature if it has one, else `components/` |
- 96: | Hook          | `features/<f>/hooks/`       | `hooks/`            | Feature if it has one, else `hooks/`      |
- 97: | Server action | `features/<f>/actions/`     | `actions/`          | Feature if it has one, else `actions/`    |
- 98: | Zod schema    | `features/<f>/schemas/`     | `schemas/`          | Feature if it has one, else `schemas/`    |
- 99: | Library setup | `lib/`                      | `lib/`              | `lib/`                                    |
-100: 
-101: All paths in this table are inside `src/`.
-102: 
-103: ## Naming
-104: 
-105: - Files and folders: kebab-case (`login-form.tsx`).
-106: - Hooks: `use-<name>.ts`.
-107: 
-108: ## Existing projects
-109: 
-110: Identify the current structure and follow it:
-111: 
-112: - No `features/` folder: Simple / type-based.
-113: - `features/` holds domain code and the top-level folders hold only shared code: Feature-based.
-114: - `features/` exists and top-level folders also hold single-domain code: Hybrid.
-115: 
-116: Don't move existing files unless the user asks. If it is unclear, ask.
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/lib.md
-````markdown
+`````markdown
   1: # Lib & App Config (`src/lib/`)
   2: 
   3: Shared helpers, client singletons, and static app config.
@@ -810,10 +927,10 @@ repomix.config.json
 109:   return <div className={cn("rounded-lg border p-4", className)} {...props} />;
 110: }
 111: ```
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/library.md
-````markdown
+`````markdown
  1: # Libraries
  2: 
  3: Which library to use, and when.
@@ -856,10 +973,10 @@ repomix.config.json
 40: - `motion`: import from `motion/react`.
 41: - Forms: pass the Zod schema to TanStack Form's `validators`, and validate again in the server action. If a project already uses `react-hook-form`, keep it.
 42: - Skeletons: wrap `boneyard-js` once in `src/components/boneyard.tsx` and import that wrapper.
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/naming-and-comments.md
-````markdown
+`````markdown
  1: # Naming & Comments
  2: 
  3: ## Naming
@@ -914,10 +1031,10 @@ repomix.config.json
 52: // Prefer
 53: const TRIAL_PERIOD_DAYS = 7;
 54: ```
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/styling.md
-````markdown
+`````markdown
  1: # Styling & Tokens (Tailwind v4)
  2: 
  3: ## Rules
@@ -1014,10 +1131,10 @@ repomix.config.json
 94: - Keep visible keyboard focus with `focus-visible:` styles.
 95: - Add `motion-reduce:` variants to noticeable animation.
 96: - Avoid `!important` and `@apply`. Extract a component before extracting a class.
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/tooling.md
-````markdown
+`````markdown
  1: # Tooling: Biome, Scripts, Repomix, VS Code
  2: 
  3: The files to copy are in this skill's `assets/` folder. Copy them, don't retype them.
@@ -1108,10 +1225,46 @@ repomix.config.json
 88: - Repomix needs `ignore.customPatterns`, not `ignore.patterns`.
 89: - On Windows, stop dev servers before cleaning, or files stay locked.
 90: - After a full clean, run `pnpm install`.
-````
+`````
+
+## File: repomix.config.json
+`````json
+ 1: {
+ 2: 	"$schema": "https://repomix.com/schemas/1.19.0/schema.json",
+ 3: 	"output": {
+ 4: 		"filePath": ".context/skills.md",
+ 5: 		"style": "markdown",
+ 6: 		"filePathStyle": "target-relative",
+ 7: 		"fileSummary": true,
+ 8: 		"directoryStructure": true,
+ 9: 		"files": true,
+10: 		"removeComments": false,
+11: 		"showLineNumbers": true
+12: 	},
+13: 	"ignore": {
+14: 		"useGitignore": true,
+15: 		"useDefaultPatterns": true,
+16: 		"customPatterns": [
+17: 			".agents/**",
+18: 			".claude/**",
+19: 			".context/**",
+20: 			"dump/**",
+21: 			"docs/**",
+22: 			"todo.md",
+23: 			"skills-lock.json"
+24: 		]
+25: 	},
+26: 	"security": {
+27: 		"enableSecurityCheck": true
+28: 	},
+29: 	"tokenCount": {
+30: 		"encoding": "o200k_base"
+31: 	}
+32: }
+`````
 
 ## File: skills/nextjs-project-structure/references/jsdoc.md
-````markdown
+`````markdown
  1: # JSDoc Comments
  2: 
  3: Editors show `/** */` comments on hover. This project is TypeScript, so use them to add meaning, not types.
@@ -1183,46 +1336,10 @@ repomix.config.json
 69: - Use `//` inside a function body to explain why a line is there.
 70: - Update or delete the comment when the code changes.
 71: - The `jsdoc` command-line tool isn't needed here. Don't install it unless the user asks for generated docs.
-````
-
-## File: repomix.config.json
-````json
- 1: {
- 2: 	"$schema": "https://repomix.com/schemas/1.19.0/schema.json",
- 3: 	"output": {
- 4: 		"filePath": ".context/skills.md",
- 5: 		"style": "markdown",
- 6: 		"filePathStyle": "target-relative",
- 7: 		"fileSummary": true,
- 8: 		"directoryStructure": true,
- 9: 		"files": true,
-10: 		"removeComments": false,
-11: 		"showLineNumbers": true
-12: 	},
-13: 	"ignore": {
-14: 		"useGitignore": true,
-15: 		"useDefaultPatterns": true,
-16: 		"customPatterns": [
-17: 			".agents/**",
-18: 			".claude/**",
-19: 			".context/**",
-20: 			"dump/**",
-21: 			"docs/**",
-22: 			"todo.md",
-23: 			"skills-lock.json"
-24: 		]
-25: 	},
-26: 	"security": {
-27: 		"enableSecurityCheck": true
-28: 	},
-29: 	"tokenCount": {
-30: 		"encoding": "o200k_base"
-31: 	}
-32: }
-````
+`````
 
 ## File: biome.json
-````json
+`````json
  1: {
  2: 	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
  3: 	"vcs": {
@@ -1263,13 +1380,13 @@ repomix.config.json
 38: 		}
 39: 	}
 40: }
-````
+`````
 
 ## File: package.json
-````json
+`````json
  1: {
  2: 	"name": "skills",
- 3: 	"version": "1.0.0",
+ 3: 	"version": "2.0.0",
  4: 	"description": "",
  5: 	"main": "index.js",
  6: 	"scripts": {
@@ -1294,10 +1411,10 @@ repomix.config.json
 25: 		"repomix": "^1.19.0"
 26: 	}
 27: }
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/boneyard.md
-````markdown
+`````markdown
   1: # Loading Skeletons (`boneyard-js`)
   2: 
   3: Setup and placement rules for skeletons generated from the real UI. Checked against `boneyard-js@1.10.0`.
@@ -1438,10 +1555,10 @@ repomix.config.json
 138: - **Dark colors not applied:** boneyard reads the `.dark` class, not `prefers-color-scheme`.
 139: - **Stale shapes:** rebuild; don't edit the JSON.
 140: - **Color changes not showing:** rebuild, because runtime options are written into the registry.
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/forms.md
-````markdown
+`````markdown
   1: # Forms & Validation (TanStack Form + Zod)
   2: 
   3: ## Rules
@@ -1569,10 +1686,10 @@ repomix.config.json
 125: ```
 126: 
 127: For other controls (select, checkbox, slider), read `node_modules/@base-ui/react/docs/react/handbook/forms.md`.
-````
+`````
 
 ## File: README.md
-````markdown
+`````markdown
  1: # skills
  2: 
  3: Reusable agent skills by [sahilkumardev](https://github.com/sahilkumardev).
@@ -1631,39 +1748,40 @@ repomix.config.json
 56: | Loading skeletons     | `boneyard.md`            | `boneyard-js`                                |
 57: | Naming & comments     | `naming-and-comments.md` | Naming rules, JSDoc vs `//`                  |
 58: | JSDoc                 | `jsdoc.md`               | TypeScript-friendly JSDoc                    |
-59: 
-60: ### Conventions it assumes
-61: 
-62: - `pnpm` as the package manager.
-63: - Biome for linting and formatting.
-64: - Tailwind v4 with semantic tokens.
-65: - kebab-case files and folders.
-66: 
-67: ## Repository Structure
-68: 
-69: Each skill uses progressive disclosure, so the agent loads only what the task needs:
-70: 
-71: ```text
-72: skills/
-73: └── <skill-name>/
-74:     ├── SKILL.md       # triggers, core rules, and routing to references
-75:     ├── references/    # detailed guides, read only when relevant
-76:     └── assets/        # files the references tell the agent to copy
-77: ```
-78: 
-79: - **`SKILL.md`** stays short. It says when the skill applies, lists the core rules, and routes each task to a reference.
-80: - **`references/`** holds one guide per topic. Each guide is loaded only when the task matches it.
-81: - **`assets/`** holds ready-made files, such as tooling configs and scripts, that a reference tells the agent to copy.
-82: 
-83: ## Adding a Reference
-84: 
-85: 1. Write `references/<topic>.md` with a **Rules** section first, then setup and examples.
-86: 2. Add one row to the Reference Routing table in `SKILL.md`: the task, the file, and how to tell it is already applied.
-87: 3. Add it to the table in this README.
-````
+59: | Starter cleanup       | `setup.md`               | Home page, default `public/` icons, README   |
+60: 
+61: ### Conventions it assumes
+62: 
+63: - `pnpm` as the package manager.
+64: - Biome for linting and formatting.
+65: - Tailwind v4 with semantic tokens.
+66: - kebab-case files and folders.
+67: 
+68: ## Repository Structure
+69: 
+70: Each skill uses progressive disclosure, so the agent loads only what the task needs:
+71: 
+72: ```text
+73: skills/
+74: └── <skill-name>/
+75:     ├── SKILL.md       # triggers, core rules, and routing to references
+76:     ├── references/    # detailed guides, read only when relevant
+77:     └── assets/        # files the references tell the agent to copy
+78: ```
+79: 
+80: - **`SKILL.md`** stays short. It says when the skill applies, lists the core rules, and routes each task to a reference.
+81: - **`references/`** holds one guide per topic. Each guide is loaded only when the task matches it.
+82: - **`assets/`** holds ready-made files, such as tooling configs and scripts, that a reference tells the agent to copy.
+83: 
+84: ## Adding a Reference
+85: 
+86: 1. Write `references/<topic>.md` with a **Rules** section first, then setup and examples.
+87: 2. Add one row to the Reference Routing table in `SKILL.md`: the task, the file, and how to tell it is already applied.
+88: 3. Add it to the table in this README.
+`````
 
 ## File: skills/nextjs-project-structure/references/base-ui.md
-````markdown
+`````markdown
  1: # UI Primitives (`@base-ui/react`)
  2: 
  3: Setup and placement rules. Base UI is unstyled; style it with Tailwind.
@@ -1724,10 +1842,10 @@ repomix.config.json
 58: ```
 59: 
 60: If it is missing, use `https://base-ui.com/react/components/<name>.md` (same pattern for `handbook` and `utils`).
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/icons.md
-````markdown
+`````markdown
   1: # Icons (`@hugeicons/react` & `simple-icons`)
   2: 
   3: Standardized UI and brand icon setup for Next.js App Router projects using `@hugeicons/core-free-icons` for interface icons and `simple-icons` for third-party brand logos.
@@ -1965,10 +2083,10 @@ repomix.config.json
 235: - **Importing all of `simple-icons` (`import * as icons from "simple-icons"`):** Bundles thousands of SVG paths and inflates client JavaScript. Always import individual icons (`import { siGithub } from "simple-icons"`).
 236: - **Biome `noSvgWithoutTitle` errors on custom SVGs:** `BrandIcon` avoids this by returning static `aria-hidden="true"` for decorative icons and rendering `<title>` only for accessible icons.
 237: - **Using `brandColor` on dark surfaces with dark brands:** Brands like GitHub (`#181717`) or X (`#000000`) disappear on dark backgrounds when `brandColor` is enabled. Leave `brandColor={false}` (the default `currentColor`) unless contrast is verified.
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/zustand.md
-````markdown
+`````markdown
   1: # Client State (`zustand`)
   2: 
   3: Placement and setup rules for Zustand v5, plus the patterns that prevent bugs.
@@ -2142,10 +2260,10 @@ repomix.config.json
 171:   return useStore(store, selector);
 172: }
 173: ```
-````
+`````
 
 ## File: .gitignore
-````
+`````
 1: node_modules
 2: .DS_Store
 3: Thumbs.db
@@ -2153,10 +2271,10 @@ repomix.config.json
 5: 
 6: dump
 7: .context/
-````
+`````
 
 ## File: skills/nextjs-project-structure/references/cva-and-layout.md
-````markdown
+`````markdown
  1: # Variants (`cva`) & Layout Wrapper
  2: 
  3: ## Rules
@@ -2253,10 +2371,10 @@ repomix.config.json
 94: ```
 95: 
 96: Put full-width backgrounds and borders on the outer `<section>`, and the wrapper inside it.
-````
+`````
 
 ## File: skills/nextjs-project-structure/SKILL.md
-````markdown
+`````markdown
  1: ---
  2: name: nextjs-project-structure
  3: description: "Folder structure and stack setup for Next.js projects. Use when starting a Next.js app, adding a feature, page, route handler, env variable, or tool to one, writing code comments, or deciding where a file should live."
@@ -2312,33 +2430,34 @@ repomix.config.json
 53: 
 54: ### Setup
 55: 
-56: | Task                                                            | Read                     | Already applied when                               |
-57: | :-------------------------------------------------------------- | :----------------------- | :------------------------------------------------- |
-58: | Choose a folder structure, or decide where a file goes          | `folder-structure.md`    | `src/` already follows one of the three structures |
-59: | Set up env variables, or add one                                | `env.md`                 | `env.ts` exists at the project root                |
-60: | Set up Biome, maintenance scripts, Repomix, or VS Code settings | `tooling.md`             | `biome.json` and `scripts/check-lint.mts` exist    |
-61: | Set up `cn`, app config, or a shared client in `src/lib/`       | `lib.md`                 | `src/lib/utils.ts` and `src/lib/config.ts` exist   |
-62: | Set up loading skeletons (`boneyard-js`)                        | `boneyard.md`            | `src/components/boneyard.tsx` exists               |
-63: | Add a form or validate input (TanStack Form + Zod)              | `forms.md`               | `@tanstack/react-form` is in `package.json`        |
-64: | Add icons or brand logos                                        | `icons.md`               | `src/components/ui/icon.tsx` exists                |
-65: | Add a dialog, menu, select, tooltip or other primitive          | `base-ui.md`             | `@base-ui/react` is in `package.json`              |
-66: | Add shared client state (Zustand)                               | `zustand.md`             | `zustand` is in `package.json`                     |
-67: | Name things or decide whether to comment                        | `naming-and-comments.md` | Always applies; read it before writing code        |
-68: | Add a variant component or a layout wrapper                     | `cva-and-layout.md`      | `src/components/ui/button.tsx` exists              |
-69: | Set up theme tokens, dark mode, or Tailwind styling rules       | `styling.md`             | `src/styles/global.css` has an `@theme` block      |
-70: 
-71: ### Conventions
-72: 
-73: Read these when the task involves them. Don't offer them as setup options.
-74: 
-75: | Task                                     | Read                     |
-76: | :--------------------------------------- | :----------------------- |
-77: | Write or improve comments                | `jsdoc.md`               |
-78: | Choose or add a library                  | `library.md`             |
-79: | Name things or decide whether to comment | `naming-and-comments.md` |
-80: 
-81: <!--
-82: New reference: add one row to Setup (something installed or created once)
-83: or Conventions (a rule for writing code).
-84: -->
-````
+56: | Task                                                            | Read                     | Already applied when                                            |
+57: | :-------------------------------------------------------------- | :----------------------- | :-------------------------------------------------------------- |
+58: | Choose a folder structure, or decide where a file goes          | `folder-structure.md`    | `src/` already follows one of the three structures              |
+59: | Set up env variables, or add one                                | `env.md`                 | `env.ts` exists at the project root                             |
+60: | Set up Biome, maintenance scripts, Repomix, or VS Code settings | `tooling.md`             | `biome.json` and `scripts/check-lint.mts` exist                 |
+61: | Set up `cn`, app config, or a shared client in `src/lib/`       | `lib.md`                 | `src/lib/utils.ts` and `src/lib/config.ts` exist                |
+62: | Set up loading skeletons (`boneyard-js`)                        | `boneyard.md`            | `src/components/boneyard.tsx` exists                            |
+63: | Add a form or validate input (TanStack Form + Zod)              | `forms.md`               | `@tanstack/react-form` is in `package.json`                     |
+64: | Add icons or brand logos                                        | `icons.md`               | `src/components/ui/icon.tsx` exists                             |
+65: | Add a dialog, menu, select, tooltip or other primitive          | `base-ui.md`             | `@base-ui/react` is in `package.json`                           |
+66: | Add shared client state (Zustand)                               | `zustand.md`             | `zustand` is in `package.json`                                  |
+67: | Name things or decide whether to comment                        | `naming-and-comments.md` | Always applies; read it before writing code                     |
+68: | Add a variant component or a layout wrapper                     | `cva-and-layout.md`      | `src/components/ui/button.tsx` exists                           |
+69: | Set up theme tokens, dark mode, or Tailwind styling rules       | `styling.md`             | `src/styles/global.css` has an `@theme` block                   |
+70: | Clean up the starter (home page, default icons, README)         | `setup.md`               | `public/next.svg` is gone and `src/app/(pages)/page.tsx` exists |
+71: 
+72: ### Conventions
+73: 
+74: Read these when the task involves them. Don't offer them as setup options.
+75: 
+76: | Task                                     | Read                     |
+77: | :--------------------------------------- | :----------------------- |
+78: | Write or improve comments                | `jsdoc.md`               |
+79: | Choose or add a library                  | `library.md`             |
+80: | Name things or decide whether to comment | `naming-and-comments.md` |
+81: 
+82: <!--
+83: New reference: add one row to Setup (something installed or created once)
+84: or Conventions (a rule for writing code).
+85: -->
+`````

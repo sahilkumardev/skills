@@ -56,6 +56,7 @@ In an existing project it follows these rules for new code only. It never migrat
 | Loading skeletons     | `boneyard.md`            | `boneyard-js`                                |
 | Naming & comments     | `naming-and-comments.md` | Naming rules, JSDoc vs `//`                  |
 | JSDoc                 | `jsdoc.md`               | TypeScript-friendly JSDoc                    |
+| Starter cleanup       | `setup.md`               | Home page, default `public/` icons, README   |
 
 ### Conventions it assumes
 
