@@ -51,8 +51,9 @@ These apply to every structure.
 
 All paths are inside `references/`. If no row matches the task, follow the Core Rules and don't guess a reference file.
 
-| Task | Read | Already applied when |
-| :--- | :--- | :------------------- |
+| Task                                                   | Read                  | Already applied when                               |
+| :----------------------------------------------------- | :-------------------- | :------------------------------------------------- |
+| Choose a folder structure, or decide where a file goes | `folder-structure.md` | `src/` already follows one of the three structures |
 
 <!--
 Add one row per new reference, for example:
