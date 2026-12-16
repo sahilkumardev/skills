@@ -1,6 +1,6 @@
 ---
 name: nextjs-project-structure
-description: "Folder structure and stack setup for Next.js projects. Use when starting a Next.js app, adding a feature, page, route handler, or tool to one, or deciding where a file should live."
+description: "Folder structure and stack setup for Next.js projects. Use when starting a Next.js app, adding a feature, page, route handler, env variable, or tool to one, writing code comments, or deciding where a file should live."
 ---
 
 # Next.js Project Structure & Stack
@@ -13,9 +13,9 @@ description: "Folder structure and stack setup for Next.js projects. Use when st
    - `Simple / type-based`
    - `Hybrid`
 
-   Don't ask again once it is chosen. If the project already follows one clearly, say which and confirm it.
+   Skip this if the task adds no files or folders. Don't ask again once it is chosen. If the project already follows one clearly, say which and confirm it.
 
-3. **Pick the setup.** Ask what they want to set up, offering only options from Reference Routing that are **not already applied**. If the request already names the task, skip this question.
+3. **Pick the setup.** Ask what they want to set up, offering only **Setup** references that are **not already applied**. If the request already names the task, skip this question.
 4. **Read.** Read every reference that matches the task before writing code.
 5. **Change.** Make only the requested change.
 6. **Verify.** Run `pnpm script:check:lint` (it rewrites files with Biome). If the script is missing, run the project's own lint and typecheck.
@@ -38,7 +38,7 @@ These apply to every structure.
 - Use kebab-case for files and folders.
 - Import `cn` from `@/lib/utils` and `env` from `@env`.
 - Use `pnpm`.
-- Use clear names. Comment only to explain why.
+- Use clear names. Comment only to explain why. Use JSDoc for env variables, and for exports whose name and types don't say enough (see `jsdoc.md`).
 - Create files, folders, and dependencies only when needed.
 
 ## Existing Projects
@@ -51,11 +51,22 @@ These apply to every structure.
 
 All paths are inside `references/`. If no row matches the task, follow the Core Rules and don't guess a reference file.
 
+### Setup
+
 | Task                                                   | Read                  | Already applied when                               |
 | :----------------------------------------------------- | :-------------------- | :------------------------------------------------- |
 | Choose a folder structure, or decide where a file goes | `folder-structure.md` | `src/` already follows one of the three structures |
+| Set up env variables, or add one                       | `env.md`              | `env.ts` exists at the project root                |
+
+### Conventions
+
+Read these when the task involves them. Don't offer them as setup options.
+
+| Task                      | Read       |
+| :------------------------ | :--------- |
+| Write or improve comments | `jsdoc.md` |
 
 <!--
-Add one row per new reference, for example:
-| Set up Biome | `biome.md` | `biome.json` exists |
+New reference: add one row to Setup (something installed or created once)
+or Conventions (a rule for writing code).
 -->
