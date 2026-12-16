@@ -2,6 +2,8 @@
 
 Editors show `/** */` comments on hover. This project is TypeScript, so use them to add meaning, not types.
 
+For when to use JSDoc and when to use `//`, see `naming-and-comments.md`.
+
 ## When to write one
 
 - **Always:** each env variable (see `env.md`).
